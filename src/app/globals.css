@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+@theme {
+  --color-signal: #e6393f;
+  --color-void: #050505;
+  --color-deep: #101010;
+  --color-paper: #f5f5f5;
+  --color-mute: #a0a0a0;
+  --color-edge: #262626;
+
+  --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-search: var(--font-arimo), Arial, sans-serif;
+  --font-chat: var(--font-newsreader), Georgia, serif;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-void);
+  scroll-behavior: smooth;
+  scrollbar-color: #3a3a3a var(--color-void);
+  scrollbar-width: thin;
+}
+
+body {
+  margin: 0;
+  background: var(--color-void);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+section[id] {
+  scroll-margin-top: 0;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-void);
+}
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border: 2px solid var(--color-void);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-signal);
+}
+
+@layer components {
+  /* Poster display type: condensed, heavy, upright. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 78%;
+    text-transform: uppercase;
+    line-height: 0.94;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .display-xl {
+    font-size: clamp(3rem, 10.5vw, 6rem);
+  }
+  .display-lg {
+    font-size: clamp(2.5rem, 7.2vw, 5rem);
+  }
+  .display-md {
+    font-size: clamp(1.9rem, 4.6vw, 3.25rem);
+  }
+  .serif-it {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    font-stretch: 100%;
+  }
+  .label {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Notched corner: the signature silhouette for project cards. */
+  .chamfer {
+    clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 36px, 100% 100%, 0 100%);
+  }
+  .chamfer-sm {
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  }
+  .wrap {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 4rem);
+  }
+}
+
+@keyframes caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee 48s linear infinite;
+  will-change: transform;
+}
+
+@keyframes scrollcue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.scrollcue {
+  animation: scrollcue 2.4s var(--ease-expo) infinite;
+}
+
+.hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 10px,
+    rgba(255, 255, 255, 0.035) 10px 11px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track,
+  .scrollcue {
+    animation: none;
+  }
+  .caret {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@keyframes wall-up {
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+@keyframes wall-down {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+.wall-track {
+  will-change: transform;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.wall-up {
+  animation-name: wall-up;
+}
+.wall-down {
+  animation-name: wall-down;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-track {
+    animation: none;
+  }
+}
