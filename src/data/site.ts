@@ -18,9 +18,9 @@ export const site = {
   ],
   nav: [
     { label: "Home", id: "home" },
+    { label: "How It Works", id: "showcase" },
     { label: "Our Work", id: "work" },
-    { label: "Our Approach", id: "approach" },
-    { label: "Results", id: "results" },
+    { label: "Insights", id: "insights" },
     { label: "Contact", id: "contact" },
   ],
 } as const;

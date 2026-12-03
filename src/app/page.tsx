@@ -2,8 +2,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { ApproachSection } from "@/components/sections/ApproachSection";
-import { ResultsSection } from "@/components/sections/ResultsSection";
+import { ShowcaseSection } from "@/components/sections/ShowcaseSection";
+import { InsightsSection } from "@/components/sections/InsightsSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 
 export default function Home() {
@@ -12,9 +12,9 @@ export default function Home() {
       <Navbar />
       <main>
         <HeroSection />
+        <ShowcaseSection />
         <ProjectsSection />
-        <ApproachSection />
-        <ResultsSection />
+        <InsightsSection />
         <ContactSection />
       </main>
       <Footer />

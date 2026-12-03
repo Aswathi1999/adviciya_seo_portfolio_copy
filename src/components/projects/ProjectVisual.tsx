@@ -6,14 +6,14 @@ import { cn } from "@/lib/cn";
  * Card artwork. Uses the project's `cover` when supplied; otherwise a typographic "search plate"
  * (the project's own keyword in a search pill). It never imitates search results.
  */
-export function ProjectVisual({ project, className }: { project: Project; className?: string }) {
+export function ProjectVisual({ project, className, sizes = "(min-width: 1024px) 50vw, 100vw" }: { project: Project; className?: string; sizes?: string }) {
   if (project.cover) {
     return (
       <Image
         src={project.cover}
         alt={`${project.name} project visual`}
         fill
-        sizes="(min-width: 1024px) 50vw, 100vw"
+        sizes={sizes}
         className={cn("object-cover", className)}
       />
     );

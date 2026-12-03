@@ -11,7 +11,7 @@ type Options = {
 
 /** Types `text` character by character with natural, slightly irregular timing. */
 export function useTypingAnimation(text: string, { runId = 0, instant = false, startDelay = 650 }: Options = {}) {
-  const [count, setCount] = useState(instant ? text.length : 0);
+  const [count, setCount] = useState(0);
 
   useEffect(() => {
     if (instant) {

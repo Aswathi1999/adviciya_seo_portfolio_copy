@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Sans, Instrument_Serif, Arimo, Newsreader } from "next/font/google";
 import { MotionProvider } from "@/components/animations/MotionProvider";
+import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { site } from "@/data/site";
 import "./globals.css";
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <SmoothScroll />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

@@ -180,6 +180,18 @@ section[id] {
   );
 }
 
+/* Lenis owns smooth scrolling when it runs */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -222,4 +234,61 @@ section[id] {
   .wall-track {
     animation: none;
   }
+}
+
+/* a signal dot travelling the left-to-right search pathway */
+@keyframes flow-dot {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
+    opacity: 0;
+  }
+}
+.flow-dot {
+  animation: flow-dot 3.4s var(--ease-expo) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-dot {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* a scan line sweeping the frame while a search is in progress */
+@keyframes flow-scan {
+  from { top: 0%; opacity: 0; }
+  15%, 85% { opacity: 1; }
+  to { top: 100%; opacity: 0; }
+}
+.flow-scan {
+  animation: flow-scan 1.8s var(--ease-expo) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-scan { animation: none; }
+}
+
+/* Project cards: on a mouse the discipline tags unfold on hover; on touch and keyboard they are always shown. */
+.reveal-tags { grid-template-rows: 1fr; }
+@media (hover: hover) and (pointer: fine) {
+  .reveal-tags { grid-template-rows: 0fr; transition: grid-template-rows 0.7s var(--ease-expo); }
+  .group\/card:hover .reveal-tags,
+  .group\/card:focus-within .reveal-tags { grid-template-rows: 1fr; }
+}
+
+
+/* Infinite project rows: the track holds two identical halves, so moving it by -50% loops seamlessly. */
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee var(--marquee-s, 70s) linear infinite; will-change: transform; }
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none; }
 }

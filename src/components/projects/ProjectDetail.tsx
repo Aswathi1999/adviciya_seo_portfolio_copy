@@ -1,9 +1,9 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
-import { typedText, type Project } from "@/data/projects";
+import { getResultTabs, typedText, type Project, type ResultTab } from "@/data/projects";
 import { GoogleSearchAnimation } from "./GoogleSearchAnimation";
 import { SearchResultViewer } from "./SearchResultViewer";
 import { AiChatAnimation } from "./AiChatAnimation";
@@ -101,8 +101,50 @@ function ProjectInfo({ project }: { project: Project }) {
   );
 }
 
+/**
+ * Used only when a project has two or more results (e.g. Google and Bing screenshots are both supplied).
+ * Each result plays the same animation a single result always did: type, search, reveal the real capture.
+ */
+function ResultStage({ project, tab, onZoom }: { project: Project; tab: ResultTab; onZoom: () => void }) {
+  const [revealed, setRevealed] = useState(false);
+  const info = revealed && <div className="mt-10"><ProjectInfo project={project} /></div>;
+  if (tab.kind === "ai") {
+    return (<><section aria-label={tab.source}><AiChatAnimation project={project} onDone={() => setRevealed(true)} /></section>{info}</>);
+  }
+  if (tab.id === "google" && project.serp) {
+    return (<><section aria-label="Google search"><GoogleSerpAnimation project={project} onDone={() => setRevealed(true)} /></section>{info}</>);
+  }
+  return (
+    <>
+      <motion.div layout="position" transition={{ duration: 0.9, ease: EASE }} className="w-full">
+        <GoogleSearchAnimation query={tab.keyword} label={tab.id === "search-console" ? "Typing property" : "Typing keyword"} completed={revealed} onComplete={() => setRevealed(true)} />
+      </motion.div>
+      {revealed && (
+        <div className="mt-10">
+          <SearchResultViewer project={asCapture(project, tab)} onZoom={onZoom} />
+          <ProjectInfo project={project} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The project, with this result's own screenshot in place, so the viewer and lightbox show the right capture. */
+const asCapture = (project: Project, tab: ResultTab): Project => ({
+  ...project,
+  screenshot: tab.screenshot,
+  screenshotAlt: tab.alt,
+  capturedOn: tab.capturedOn,
+  evidence: tab.id === "search-console" ? "search-console" : "serp",
+});
+
 export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
   const project = projects[index];
+  const tabs = useMemo(() => getResultTabs(project), [project]);
+  // with two or more results (Google, Claude, Bing...) each gets its own tab; with one, the bar just names it
+  const multi = tabs.length >= 2;
+  const [tabId, setTabId] = useState<string | null>(null);
+  const tab = multi ? (tabs.find((t) => t.id === tabId) ?? tabs[0]) : undefined;
   const [runId, setRunId] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [serpDone, setSerpDone] = useState(false);
@@ -132,6 +174,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
     setRevealed(false);
     setSerpDone(false);
     setLightbox(false);
+    setTabId(null);
   }, [project.id]);
 
   // when the Google search finishes, the AI answer follows below it: bring it into view
@@ -225,15 +268,43 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
         </button>
       </header>
 
+      {/* result selection: only when this project has more than one result */}
+      {tabs.length > 0 && (
+        <div className="relative z-10 border-b border-white/10 px-4 sm:px-8">
+          <div role="tablist" aria-label="Search results" className="-mb-px flex gap-1 overflow-x-auto">
+            {tabs.map((t, i) => {
+              const on = t.id === (tab?.id ?? tabs[0].id);
+              return (
+                <button
+                  key={t.id}
+                  id={`result-tab-${t.id}`}
+                  role="tab"
+                  type="button"
+                  aria-selected={on}
+                  onClick={() => { if (multi && !on) { setTabId(t.id); setRevealed(false); setSerpDone(false); setRunId((r) => r + 1); scroller.current?.scrollTo({ top: 0 }); } }}
+                  className={cn("relative inline-flex min-h-12 shrink-0 items-center gap-3 px-4 text-[0.8rem] font-semibold uppercase tracking-[0.12em] transition-colors", on ? "text-white" : "text-white/55 hover:text-white")}
+                >
+                  <span className="tnum text-[0.7rem] text-signal">{String(i + 1).padStart(2, "0")}</span>
+                  {t.label}
+                  {on && <motion.span layoutId="result-tab" aria-hidden className="absolute inset-x-3 bottom-0 h-[2px] bg-signal" transition={{ duration: 0.5, ease: EASE }} />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* stage */}
       <div ref={scroller} className="relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <AnimatePresence mode="wait" initial>
           <motion.div
-            key={`${project.id}-${runId}`}
+            key={`${project.id}-${tab?.id ?? "single"}-${runId}`}
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
-            className={cn("flex min-h-full flex-col px-4 py-8 sm:px-8 sm:py-12", project.serp || project.aiAnswer || revealed ? "justify-start" : "justify-center")}
+            className={cn("flex min-h-full flex-col px-4 py-8 sm:px-8 sm:py-12", multi || project.serp || project.aiAnswer || revealed ? "justify-start" : "justify-center")}
           >
-            {project.serp || project.aiAnswer ? (
+            {multi && tab ? (
+              <ResultStage project={project} tab={tab} onZoom={() => setLightbox(true)} />
+            ) : project.serp || project.aiAnswer ? (
               <>
                 {project.serp && (
                   <section aria-label="Google search">
@@ -291,7 +362,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
         </div>
       </footer>
 
-      <AnimatePresence>{lightbox && <Lightbox project={project} onClose={() => setLightbox(false)} />}</AnimatePresence>
+      <AnimatePresence>{lightbox && <Lightbox project={tab && tab.kind === "screenshot" ? asCapture(project, tab) : project} onClose={() => setLightbox(false)} />}</AnimatePresence>
     </motion.div>
   );
 }

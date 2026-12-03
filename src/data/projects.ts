@@ -24,6 +24,24 @@ export type GoogleSerp = {
   };
 };
 
+/** A real search result capture for one engine. Never reuse one engine's capture for another. */
+export type PlatformResult = { keyword: string; screenshot: string; alt: string; capturedOn?: string };
+
+export type PlatformId = "google" | "bing" | "yahoo" | "search-console" | "ai-answer";
+
+/** One tab in the results experience. Built only from assets that exist. */
+export type ResultTab = {
+  id: PlatformId;
+  label: string;
+  /** Who produced the result, shown under the capture. */
+  source: string;
+  kind: "screenshot" | "ai";
+  keyword: string;
+  screenshot?: string;
+  alt?: string;
+  capturedOn?: string;
+};
+
 export type Project = {
   id: number;
   slug: string;
@@ -49,6 +67,8 @@ export type Project = {
   serp?: GoogleSerp;
   /** Chat-style answer, animated as if asked live. When set, the project view opens on it. */
   aiAnswer?: AiAnswer;
+  /** Real captures from other engines. Add `bing` / `yahoo` here once supplied and their tabs appear automatically. */
+  platforms?: Partial<Record<"google" | "bing" | "yahoo", PlatformResult>>;
   /** Optional card image. Falls back to a typographic search plate. */
   cover?: string;
   /** ISO date the screenshot was captured, shown in the caption when supplied. */
@@ -60,6 +80,25 @@ export type Project = {
 
 /** Text shown in the typing animation. */
 export const typedText = (p: Project) => p.searchQuery ?? p.domain;
+
+const ENGINE_LABEL = { google: "Google", bing: "Bing", yahoo: "Yahoo" } as const;
+
+/** The result tabs a project really has, in display order. Empty when nothing has been supplied. */
+export function getResultTabs(p: Project): ResultTab[] {
+  const tabs: ResultTab[] = [];
+  const google = p.platforms?.google ?? (p.evidence === "serp" && p.screenshot ? { keyword: typedText(p), screenshot: p.screenshot, alt: p.screenshotAlt ?? `Google results for ${p.name}`, capturedOn: p.capturedOn } : undefined);
+  const fromPlatform = (id: "google" | "bing" | "yahoo", r: PlatformResult): ResultTab => ({
+    id, label: ENGINE_LABEL[id], source: `${ENGINE_LABEL[id]} search results`, kind: "screenshot", ...r,
+  });
+  if (google) tabs.push(fromPlatform("google", google));
+  if (p.platforms?.bing) tabs.push(fromPlatform("bing", p.platforms.bing));
+  if (p.platforms?.yahoo) tabs.push(fromPlatform("yahoo", p.platforms.yahoo));
+  if (p.evidence === "search-console" && p.screenshot) {
+    tabs.push({ id: "search-console", label: "Search Console", source: "Google Search Console performance report", kind: "screenshot", keyword: typedText(p), screenshot: p.screenshot, alt: p.screenshotAlt ?? `Search Console for ${p.name}`, capturedOn: p.capturedOn });
+  }
+  if (p.aiAnswer) tabs.push({ id: "ai-answer", label: p.aiAnswer.assistant, source: `${p.aiAnswer.assistant} answer`, kind: "ai", keyword: typedText(p) });
+  return tabs;
+}
 
 /**
  * ADD A PROJECT: append an object here. Cards, the detail view and navigation are generated from this list.
