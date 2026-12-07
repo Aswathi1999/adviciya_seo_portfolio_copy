@@ -24,10 +24,16 @@ export type GoogleSerp = {
   };
 };
 
+import type { EngineGallery } from "./replays";
+import { toraGallery } from "./toraReplays";
+import { vilvexGallery } from "./vilvexReplays";
+export type { EngineGallery };
+
 /** A real search result capture for one engine. Never reuse one engine's capture for another. */
 export type PlatformResult = { keyword: string; screenshot: string; alt: string; capturedOn?: string };
 
-export type PlatformId = "google" | "bing" | "yahoo" | "search-console" | "ai-answer";
+export type PlatformId = "google" | "bing" | "yahoo" | "search-console" | "ai-answer" | "serp" | "gmb" | "chatgpt" | "gemini" | "grok";
+
 
 /** One tab in the results experience. Built only from assets that exist. */
 export type ResultTab = {
@@ -35,8 +41,9 @@ export type ResultTab = {
   label: string;
   /** Who produced the result, shown under the capture. */
   source: string;
-  kind: "screenshot" | "ai";
+  kind: "screenshot" | "ai" | "gallery";
   keyword: string;
+  gallery?: EngineGallery;
   screenshot?: string;
   alt?: string;
   capturedOn?: string;
@@ -69,6 +76,8 @@ export type Project = {
   aiAnswer?: AiAnswer;
   /** Real captures from other engines. Add `bing` / `yahoo` here once supplied and their tabs appear automatically. */
   platforms?: Partial<Record<"google" | "bing" | "yahoo", PlatformResult>>;
+  /** Real multi-query captures per engine (Google, Maps, ChatGPT, Gemini, Grok). Each becomes an animated tab. */
+  gallery?: EngineGallery[];
   /** Optional card image. Falls back to a typographic search plate. */
   cover?: string;
   /** ISO date the screenshot was captured, shown in the caption when supplied. */
@@ -90,7 +99,8 @@ export function getResultTabs(p: Project): ResultTab[] {
   const fromPlatform = (id: "google" | "bing" | "yahoo", r: PlatformResult): ResultTab => ({
     id, label: ENGINE_LABEL[id], source: `${ENGINE_LABEL[id]} search results`, kind: "screenshot", ...r,
   });
-  if (google) tabs.push(fromPlatform("google", google));
+  if (p.gallery) return p.gallery.map((g) => ({ id: g.id as PlatformId, label: g.label, source: g.source, kind: "gallery" as const, keyword: g.shots[0].query, gallery: g }));
+  if (google) tabs.push({ ...fromPlatform("google", google), label: p.gallery ? "Brand search" : "Google" });
   if (p.platforms?.bing) tabs.push(fromPlatform("bing", p.platforms.bing));
   if (p.platforms?.yahoo) tabs.push(fromPlatform("yahoo", p.platforms.yahoo));
   if (p.evidence === "search-console" && p.screenshot) {
@@ -222,6 +232,7 @@ export const projects: Project[] = [
         hours: { status: "Open", detail: "Closes 9 PM" },
       },
     },
+    gallery: toraGallery,
     aiAnswer: {
       assistant: "Claude",
       thinking: "Identifying what \"tora bullion\" refers to.",
@@ -291,6 +302,7 @@ export const projects: Project[] = [
     url: "https://vilvex.com/",
     description: "Manufacturing SEO with voice search optimization and generative engine presence.",
     tags: ["SEO","AEO","GEO"],
+    gallery: vilvexGallery,
   },
   {
     id: 11,

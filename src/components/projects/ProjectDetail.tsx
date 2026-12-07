@@ -8,6 +8,7 @@ import { GoogleSearchAnimation } from "./GoogleSearchAnimation";
 import { SearchResultViewer } from "./SearchResultViewer";
 import { AiChatAnimation } from "./AiChatAnimation";
 import { GoogleSerpAnimation } from "./GoogleSerpAnimation";
+import { EngineShowcase } from "./EngineShowcase";
 import { EASE } from "@/lib/animations";
 import { cn } from "@/lib/cn";
 
@@ -108,6 +109,9 @@ function ProjectInfo({ project }: { project: Project }) {
 function ResultStage({ project, tab, onZoom }: { project: Project; tab: ResultTab; onZoom: () => void }) {
   const [revealed, setRevealed] = useState(false);
   const info = revealed && <div className="mt-10"><ProjectInfo project={project} /></div>;
+  if (tab.kind === "gallery" && tab.gallery) {
+    return (<><section aria-label={tab.source}><EngineShowcase gallery={tab.gallery} onDone={() => setRevealed(true)} /></section></>);
+  }
   if (tab.kind === "ai") {
     return (<><section aria-label={tab.source}><AiChatAnimation project={project} onDone={() => setRevealed(true)} /></section>{info}</>);
   }
@@ -219,6 +223,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, lightbox, onClose, replay]);
 
+  const compact = tab?.kind === "gallery";
   const next = projects[(index + 1) % projects.length];
   const prev = projects[(index - 1 + projects.length) % projects.length];
 
@@ -238,7 +243,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_0%,rgba(230,57,63,0.13),transparent_70%)]" />
 
       {/* header */}
-      <header className="relative z-10 flex items-start justify-between gap-4 border-b border-white/10 px-4 py-4 sm:px-8 sm:py-5">
+      <header className={cn("relative z-10 flex justify-between gap-4 border-b border-white/10 px-4 sm:px-8", compact ? "items-center py-2" : "items-start py-4 sm:py-5")}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={project.id}
@@ -248,20 +253,20 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
             transition={{ duration: 0.45, ease: EASE }}
             className="min-w-0"
           >
-            <p className="label tnum text-mute">
+            <p className={cn("label tnum text-mute", compact && "hidden")}>
               Project <span className="text-signal">{pad(index + 1)}</span> / {pad(projects.length)}
               <span className="mx-2 text-white/20">|</span>
               <span className="normal-case tracking-normal">{project.category}</span>
             </p>
-            <h2 className="display mt-1 truncate text-[clamp(1.6rem,4vw,2.6rem)]">{project.name}</h2>
-            <p className="mt-0.5 text-sm text-mute">{project.domain}</p>
+            <h2 className={cn("display truncate", compact ? "text-[1.15rem]" : "mt-1 text-[clamp(1.6rem,4vw,2.6rem)]")}>{project.name}{compact && <span className="ml-3 text-sm font-normal normal-case tracking-normal text-mute">{project.domain}</span>}</h2>
+            {!compact && <p className="mt-0.5 text-sm text-mute">{project.domain}</p>}
           </motion.div>
         </AnimatePresence>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close project"
-          className="group inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-full border border-white/20 px-4 text-[0.78rem] font-semibold uppercase tracking-[0.1em] transition-colors hover:border-signal hover:bg-signal"
+          className={cn("group inline-flex shrink-0 items-center gap-2.5 rounded-full border border-white/20 px-4 text-[0.78rem]", compact ? "min-h-9" : "min-h-11", "font-semibold uppercase tracking-[0.1em] transition-colors hover:border-signal hover:bg-signal")}
         >
           <span className="hidden sm:inline">Close</span>
           <X className="size-4 transition-transform duration-500 ease-expo group-hover:rotate-90" />
@@ -300,7 +305,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
           <motion.div
             key={`${project.id}-${tab?.id ?? "single"}-${runId}`}
             exit={{ opacity: 0, transition: { duration: 0.3 } }}
-            className={cn("flex min-h-full flex-col px-4 py-8 sm:px-8 sm:py-12", multi || project.serp || project.aiAnswer || revealed ? "justify-start" : "justify-center")}
+            className={cn(compact ? "flex min-h-full flex-col px-4 py-3 sm:px-8" : "flex min-h-full flex-col px-4 py-8 sm:px-8 sm:py-12", multi || project.serp || project.aiAnswer || revealed ? "justify-start" : "justify-center")}
           >
             {multi && tab ? (
               <ResultStage project={project} tab={tab} onZoom={() => setLightbox(true)} />
@@ -342,7 +347,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
       </div>
 
       {/* controls */}
-      <footer className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-void/80 px-4 py-3 backdrop-blur-md sm:px-8">
+      <footer className={cn("relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-void/80 px-4 backdrop-blur-md sm:px-8", compact ? "py-1.5 [&_button]:!min-h-9" : "py-3")}>
         <div className="flex gap-2">
           <ControlButton onClick={() => go(-1)} disabled={!has} label={`Previous project: ${prev.name}`}>
             <ArrowLeft className="size-4" />

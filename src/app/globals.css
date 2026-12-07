@@ -292,3 +292,24 @@ html.lenis body {
   .marquee { overflow-x: auto; }
   .marquee-track { animation: none; }
 }
+
+/* "working" label on AI replays: solid text that breathes while the engine is answering */
+.shimmer-text { color: rgba(255,255,255,0.85); animation: think-pulse 1.4s ease-in-out infinite; }
+@keyframes think-pulse { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .shimmer-text { animation: none; } }
+
+/* a Tora mention inside a replayed page: a red border draws in around it, nothing else changes */
+.tora-mark {
+  /* light tint that sweeps in behind the words; the transparent border keeps the line breaks exactly where they were */
+  border: 2px solid transparent;
+  background: linear-gradient(rgba(230, 57, 63, 0.17), rgba(230, 57, 63, 0.17)) no-repeat left center / 100% 100%;
+  border-radius: 6px;
+  padding: 0 0.28em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: mark-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes mark-in {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Instrument_Sans, Instrument_Serif, Arimo, Newsreader } from "next/font/google";
+import { Archivo, Instrument_Sans, Instrument_Serif, Arimo, Newsreader, Google_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/animations/MotionProvider";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { site } from "@/data/site";
@@ -20,6 +20,7 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 const arimo = Arimo({ subsets: ["latin"], variable: "--font-arimo", display: "swap" });
+const googleSans = Google_Sans({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-google-sans", display: "swap" });
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", display: "swap" });
 
 export const metadata: Metadata = {
@@ -52,7 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${instrumentSans.variable} ${instrumentSerif.variable} ${arimo.variable} ${newsreader.variable}`}
+      className={`${archivo.variable} ${instrumentSans.variable} ${instrumentSerif.variable} ${arimo.variable} ${newsreader.variable} ${googleSans.variable}`}
     >
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
