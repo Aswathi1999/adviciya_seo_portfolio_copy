@@ -27,6 +27,8 @@ export type GoogleSerp = {
 import type { EngineGallery } from "./replays";
 import { toraGallery } from "./toraReplays";
 import { vilvexGallery } from "./vilvexReplays";
+import { saraGallery } from "./saraReplays";
+import { adviciyaGallery } from "./adviciyaReplays";
 export type { EngineGallery };
 
 /** A real search result capture for one engine. Never reuse one engine's capture for another. */
@@ -51,6 +53,8 @@ export type ResultTab = {
 
 export type Project = {
   id: number;
+  /** kept in the data but not shown on the site until its search results are added */
+  hidden?: boolean;
   slug: string;
   name: string;
   category: string;
@@ -99,7 +103,14 @@ export function getResultTabs(p: Project): ResultTab[] {
   const fromPlatform = (id: "google" | "bing" | "yahoo", r: PlatformResult): ResultTab => ({
     id, label: ENGINE_LABEL[id], source: `${ENGINE_LABEL[id]} search results`, kind: "screenshot", ...r,
   });
-  if (p.gallery) return p.gallery.map((g) => ({ id: g.id as PlatformId, label: g.label, source: g.source, kind: "gallery" as const, keyword: g.shots[0].query, gallery: g }));
+  if (p.gallery) {
+    // replayed engine pages first; a project that also has a Search Console capture keeps it as the last tab
+    tabs.push(...p.gallery.map((g) => ({ id: g.id as PlatformId, label: g.label, source: g.source, kind: "gallery" as const, keyword: g.shots[0].query, gallery: g })));
+    if (p.evidence === "search-console" && p.screenshot) {
+      tabs.push({ id: "search-console", label: "Search Console", source: "Google Search Console performance report", kind: "screenshot", keyword: typedText(p), screenshot: p.screenshot, alt: p.screenshotAlt ?? `Search Console for ${p.name}`, capturedOn: p.capturedOn });
+    }
+    return tabs;
+  }
   if (google) tabs.push({ ...fromPlatform("google", google), label: p.gallery ? "Brand search" : "Google" });
   if (p.platforms?.bing) tabs.push(fromPlatform("bing", p.platforms.bing));
   if (p.platforms?.yahoo) tabs.push(fromPlatform("yahoo", p.platforms.yahoo));
@@ -116,9 +127,10 @@ export function getResultTabs(p: Project): ResultTab[] {
  * Imported from portfolio.adviciya.com ("SEO + AEO" category). Screenshots are the Search Console captures
  * uploaded there; none has a confirmed target keyword yet.
  */
-export const projects: Project[] = [
+const allProjects: Project[] = [
   {
     id: 1,
+    hidden: true,
     slug: "ezhimala-ayurveda",
     cover: "/images/projects/ezhimala-ayurveda-banner.jpg",
     name: "Ezhimala Ayurveda",
@@ -133,6 +145,7 @@ export const projects: Project[] = [
   },
   {
     id: 2,
+    hidden: true,
     slug: "texel-dubai",
     cover: "/images/projects/texel-dubai-banner.png",
     name: "Texel Dubai",
@@ -147,6 +160,7 @@ export const projects: Project[] = [
   },
   {
     id: 3,
+    hidden: true,
     slug: "lappsco",
     cover: "/images/projects/lappsco-banner.jpg",
     name: "Lappsco",
@@ -161,6 +175,7 @@ export const projects: Project[] = [
   },
   {
     id: 4,
+    hidden: true,
     slug: "darlsco",
     cover: "/images/projects/darlsco-banner.jpg",
     name: "Darlsco",
@@ -175,6 +190,7 @@ export const projects: Project[] = [
   },
   {
     id: 5,
+    hidden: true,
     slug: "monospear-technologies",
     cover: "/images/projects/monospear-technologies-banner.png",
     name: "Monospear Technologies",
@@ -260,12 +276,11 @@ export const projects: Project[] = [
     url: "https://www.sara.sa/",
     description: "Regional SEO dominance with localized content and generative engine optimization.",
     tags: ["SEO","Local SEO","GEO"],
-    screenshot: "/images/projects/sara-search-console.jpeg",
-    screenshotAlt: "Google Search Console performance screenshot for Sara",
-    evidence: "search-console",
+    gallery: saraGallery,
   },
   {
     id: 8,
+    hidden: true,
     slug: "aquamaris-ship-supply-llc",
     cover: "/images/projects/aquamaris-ship-supply-llc-banner.jpg",
     name: "Aquamaris Ship Supply LLC",
@@ -280,6 +295,7 @@ export const projects: Project[] = [
   },
   {
     id: 9,
+    hidden: true,
     slug: "pixzent",
     cover: "/images/projects/pixzent-banner.webp",
     name: "Pixzent",
@@ -306,6 +322,7 @@ export const projects: Project[] = [
   },
   {
     id: 11,
+    hidden: true,
     slug: "reviuai",
     cover: "/images/projects/reviuai-banner.png",
     name: "ReviuAI",
@@ -320,6 +337,7 @@ export const projects: Project[] = [
   },
   {
     id: 12,
+    hidden: true,
     slug: "bhm-healthcare-solutions",
     cover: "/images/projects/bhm-healthcare-solutions-banner.jpg",
     name: "BHM Healthcare Solutions",
@@ -328,5 +346,20 @@ export const projects: Project[] = [
     url: "https://bhmpc.com/",
     description: "Independent review organization providing medical review, and healthcare consulting for payers and providers.",
     tags: ["Healthcare Consulting","Medical Review"],
-  }
+  },
+  {
+    id: 13,
+    slug: "adviciya",
+    cover: "/images/projects/adviciya-cover-v2.webp",
+    name: "Adviciya",
+    category: "Digital Agency",
+    domain: "adviciya.com",
+    url: "https://www.adviciya.com/",
+    description: "Search and answer-engine visibility for Adviciya, shown in Google results and Claude answers.",
+    tags: ["SEO","AEO","GEO"],
+    gallery: adviciyaGallery,
+  },
 ];
+
+/** Projects shown on the site (hidden ones stay in `allProjects` until their search results are ready). */
+export const projects: Project[] = allProjects.filter((p) => !p.hidden);

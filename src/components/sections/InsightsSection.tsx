@@ -1,4 +1,6 @@
 "use client";
+import { SectionLine } from "@/components/animations/SectionLine";
+import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -64,7 +66,9 @@ export function InsightsSection() {
   }, []);
 
   return (
-    <section id="insights" aria-labelledby="insights-title" className="relative overflow-hidden bg-void py-28 md:py-40">
+    <section id="insights" aria-labelledby="insights-title" className="relative isolate overflow-hidden bg-void py-28 md:py-40">
+      <AmbientBackdrop seed={3} grid />
+      <SectionLine />
       {/* hand-over from the project gallery: a red rule wipes across the section's top edge */}
       <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-white/10"><span className="sh-rule absolute inset-0 origin-left bg-signal" /></div>
       <div aria-hidden className="sh-glow pointer-events-none absolute -left-40 top-24 size-[44rem] rounded-full bg-[radial-gradient(closest-side,rgba(230,57,63,0.1),transparent)]" />

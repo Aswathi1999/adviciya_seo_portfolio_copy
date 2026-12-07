@@ -1,5 +1,5 @@
 /**
- * Google Search result pages for Vilvex Cables, transcribed from the six dark-mode captures in public/Vilvex/SERP ranking.
+ * Google Search result pages for Vilvex Cables, transcribed from the six captures (dark-mode originals, shown on white) in public/Vilvex/SERP ranking.
  * Same measurement method as replay-serp.ts (pixel units of each capture, so the component lays every page out in
  * container-width units). Text is exactly what the capture shows. Snippet markup: **bold**, __underlined link__,
  * ^^blue link^^, ~~strikethrough~~.
@@ -7,7 +7,7 @@
 import type { Rect } from "@/data/replay-serp";
 import type { SerpPageShotX } from "@/components/projects/replay/SerpReplay";
 
-const D = "/images/projects/vilvex/serp/";
+const D = "/images/projects/vilvex/serp-light/";
 const VX_TITLE = "PVC-Insulated Wires and Cables With 28Years Of Experience ...";
 const VX_SNIP_A = ["**VILVEX CABLES PVT. LTD**. AN ISO 9001/2008 COMPANY P.O.. Kuttur, Thrissur DT, Kerala – 680013,", "India. Ph : 0487 2212225, 0487 2218885. Mob: 8078052956 ...  __Read more__"];
 const TRACO_SNIP = ["**TRACO CABLE COMPANY LIMITED (TRACO**) is one of the Public Sector Undertakings in the state of", "Kerala-South India and is an ISO 9001certified Company, established ...  __Read more__"];
@@ -17,13 +17,11 @@ type T = SerpPageShotX["t"];
 const t = (o: Partial<T> = {}): T => ({ titleSans: true, textDx: 53, siteFs: 18.8, urlFs: 17.6, titleFs: 30.2, snipFs: 18.9, pitch: 32, site: 15, url: 39.5, title: 82, snip: 117.3, dotsDy: 24, ...o });
 
 const img = (i: number, name: string, rect: Rect) => ({ src: `${D}v${i}-${name}.png`, rect });
-const STRIP = ["#44474e", "#4a4c53"];
 
 export const vilvexSerpShots: SerpPageShotX[] = [
   /* 1 --------------------------------------------------------------- Cable Manufacturer in kerala */
   {
-    query: "Cable Manufacturer in kerala", W: 1231, H: 631, hline: 0, box: [240, 21, 979, 70], dark: true, dots: [6, 18], hlK: 1.1,
-    strips: [{ y: 0, h: 6, color: "#363840" }, { y: 6, h: 1, color: STRIP[0] }, { y: 7, h: 1, color: STRIP[1] }],
+    query: "Cable Manufacturer in kerala", W: 1231, H: 631, hline: 0, box: [240, 21, 979, 70], dots: [6, 18], hlK: 1.1,
     logo: img(1, "logo", [54, 36, 125, 41]),
     icons: { x: img(1, "x", [995, 44, 23, 23]), mic: img(1, "mic", [1061, 41, 23, 29]), lens: img(1, "lens", [1112, 42, 28, 28]), search: img(1, "search", [1165, 42, 28, 28]) },
     divider: { x: 1038, y1: 34, y2: 77 },
@@ -38,7 +36,7 @@ export const vilvexSerpShots: SerpPageShotX[] = [
 
   /* 2 --------------------------------------------------------------- PVC Insulated FR-LSH Cables Manufacturer */
   {
-    query: "PVC Insulated FR-LSH Cables Manufacturer", W: 994, H: 565, hline: 97, hlineX: 38, box: [223, 12, 800, 70], dark: true, dots: [6, 18], hlK: 1.1,
+    query: "PVC Insulated FR-LSH Cables Manufacturer", W: 994, H: 565, hline: 97, hlineX: 38, box: [223, 12, 800, 70], dots: [6, 18], hlK: 1.1,
     logo: img(2, "logo", [37, 27, 125, 41]),
     icons: { x: img(2, "x", [978, 35, 16, 23]) },
     divider: { x: 1038, y1: 25, y2: 68 },
@@ -59,8 +57,7 @@ export const vilvexSerpShots: SerpPageShotX[] = [
 
   /* 3 --------------------------------------------------------------- CLASS 2 FR-LSH 2.5 SQMM */
   {
-    query: "CLASS 2 FR-LSH 2.5 SQMM", W: 1105, H: 649, hline: 0, box: [238, 22, 979, 70], dark: true, dots: [6, 18], hlK: 1.1,
-    strips: [{ y: 0, h: 7, color: "#363840" }, { y: 7, h: 1, color: STRIP[0] }, { y: 8, h: 1, color: STRIP[1] }],
+    query: "CLASS 2 FR-LSH 2.5 SQMM", W: 1105, H: 649, hline: 0, box: [238, 22, 979, 70], dots: [6, 18], hlK: 1.1,
     logo: img(3, "logo", [52, 37, 125, 41]),
     icons: { x: img(3, "x", [993, 45, 23, 23]), mic: img(3, "mic", [1059, 42, 23, 29]) },
     divider: { x: 1036, y1: 35, y2: 78 },
@@ -83,8 +80,7 @@ export const vilvexSerpShots: SerpPageShotX[] = [
 
   /* 4 --------------------------------------------------------------- high-quality cable manufacturing company kerala */
   {
-    query: "high-quality cable manufacturing company kerala", W: 1092, H: 649, hline: 0, box: [219, 18, 979, 70], dark: true, dots: [6, 18], hlK: 1.1,
-    strips: [{ y: 0, h: 3, color: "#363840" }, { y: 3, h: 1, color: STRIP[0] }, { y: 4, h: 1, color: STRIP[1] }],
+    query: "high-quality cable manufacturing company kerala", W: 1092, H: 649, hline: 0, box: [219, 18, 979, 70], dots: [6, 18], hlK: 1.1,
     logo: img(4, "logo", [33, 33, 125, 41]),
     icons: { x: img(4, "x", [974, 41, 23, 23]), mic: img(4, "mic", [1040, 38, 23, 29]) },
     divider: { x: 1017, y1: 31, y2: 74 },
@@ -105,7 +101,7 @@ export const vilvexSerpShots: SerpPageShotX[] = [
 
   /* 5 --------------------------------------------------------------- PVC Wire Manufacturer in kerala */
   {
-    query: "PVC Wire Manufacturer in kerala", W: 1123, H: 648, hline: 0, box: [219, 7, 979, 70], dark: true, dots: [6, 18], hlK: 1.1,
+    query: "PVC Wire Manufacturer in kerala", W: 1123, H: 648, hline: 0, box: [219, 7, 979, 70], dots: [6, 18], hlK: 1.1,
     logo: img(5, "logo", [33, 22, 125, 41]),
     icons: { x: img(5, "x", [974, 30, 23, 23]), mic: img(5, "mic", [1040, 27, 23, 29]), lens: img(5, "lens", [1091, 28, 28, 28]) },
     divider: { x: 1017, y1: 20, y2: 63 },
@@ -126,7 +122,7 @@ export const vilvexSerpShots: SerpPageShotX[] = [
 
   /* 6 --------------------------------------------------------------- polyvinyl chloride insulated wires kerala */
   {
-    query: "polyvinyl chloride insulated wires kerala", W: 1240, H: 663, hline: 0, box: [234, 12, 979, 70], dark: true, dots: [6, 18], hlK: 1.1,
+    query: "polyvinyl chloride insulated wires kerala", W: 1240, H: 663, hline: 0, box: [234, 12, 979, 70], dots: [6, 18], hlK: 1.1,
     logo: img(6, "logo", [48, 27, 125, 41]),
     icons: { x: img(6, "x", [989, 35, 23, 23]), mic: img(6, "mic", [1055, 32, 23, 29]), lens: img(6, "lens", [1106, 33, 28, 28]), search: img(6, "search", [1159, 33, 28, 28]) },
     divider: { x: 1032, y1: 25, y2: 68 },

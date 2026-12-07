@@ -20,7 +20,7 @@ const treeWords = (items: GItem[]): number => items.reduce((n, i) => n + gcount(
  * left/right content column, top of the user bubble, photo size, prompt box position (omit promptY when the capture has none),
  * scroll-down button centre, stop button instead of the mic, trim = type-size factor.
  */
-export type GeminiLayout = { W: number; H: number; z: number; left: number; right: number; top: number; photo: number; promptX: number; promptY?: number; scroll?: [number, number]; stop?: boolean; trim?: number; lh?: number; bubbleGap?: number; dy?: number; treeGap?: number; boldLs?: number; treeTop?: number; chipGap?: number; cellPad?: number; colGap?: number; tableTop?: number };
+export type GeminiLayout = { W: number; H: number; z: number; left: number; right: number; top: number; photo: number; promptX: number; promptY?: number; scroll?: [number, number]; stop?: boolean; trim?: number; lh?: number; bubbleGap?: number; dy?: number; treeGap?: number; boldLs?: number; treeTop?: number; chipGap?: number; cellPad?: number; colGap?: number; tableTop?: number; /** footer under the prompt box: text + dotted-underlined link text */ foot?: [string, string] };
 /** `imgBase`: folder/prefix of the real card photos cropped from this capture (Gemini), numbered per card. */
 export type ChatShot = { kind: "chat"; query: string; think?: string; imgBase?: string; layout?: GeminiLayout; blocks: ChatBlock[] };
 

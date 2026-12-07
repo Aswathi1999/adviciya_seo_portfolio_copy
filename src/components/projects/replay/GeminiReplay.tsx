@@ -27,7 +27,7 @@ function metrics(L: GeminiLayout) {
 }
 type M = ReturnType<typeof metrics>;
 /** text that needs the Gemini extras (source chip, italic, "?" mark) */
-const GX = /\{\{|\/\/|\^\?/;
+const GX = /\{\{|\/\/|\^\?|`/;
 const INK = "#444746";
 const HEAD = "#1f1f1f";
 
@@ -36,7 +36,7 @@ function GRich({ src, budget, m: { u, fs } }: { src: string; budget: number; m: 
   if (budget <= 0) return null;
   const out: React.ReactNode[] = [];
   let left = budget;
-  const parts = src.split(/(\{\{.*?\}\}|\/\/.*?\/\/|\^\?\S*)/g).filter((x) => x !== "");
+  const parts = src.split(/(\{\{.*?\}\}|\/\/.*?\/\/|`[^`]*`|\^\?\S*)/g).filter((x) => x !== "");
   for (let i = 0; i < parts.length; i++) {
     const x = parts[i];
     if (x.startsWith("^?")) {
@@ -45,7 +45,8 @@ function GRich({ src, budget, m: { u, fs } }: { src: string; budget: number; m: 
     }
     const chip = x.startsWith("{{");
     const ital = x.startsWith("//");
-    const text = chip || ital ? x.slice(2, -2) : x;
+    const code = x.length > 1 && x.startsWith("`") && x.endsWith("`");
+    const text = chip || ital ? x.slice(2, -2) : code ? x.slice(1, -1) : x;
     const n = gcount(text);
     const w = Math.min(left, n);
     if (w <= 0) {
@@ -57,6 +58,7 @@ function GRich({ src, budget, m: { u, fs } }: { src: string; budget: number; m: 
     }
     left -= w;
     if (chip) out.push(<span key={i} style={{ display: "inline-block", background: "#efeeee", color: "#5f6368", borderRadius: 999, fontSize: fs(8.8), lineHeight: u(11), padding: `${u(1.5)} ${u(5)}`, margin: `0 ${u(1)} 0 ${u(3)}`, verticalAlign: u(0.5) }}><Rich src={text} budget={w} /></span>);
+    else if (code) out.push(<code key={i} style={{ fontFamily: "'Roboto Mono', ui-monospace, Consolas, 'Courier New', monospace", fontSize: "0.95em", background: "#efeeee", color: "#444746", borderRadius: u(8), padding: `${u(1)} ${u(6)}`, margin: `0 ${u(1)}` }}><Rich src={text} budget={w} /></code>);
     else if (ital) out.push(<i key={i}><Rich src={text} budget={w} /></i>);
     else out.push(<Rich key={i} src={text} budget={w} />);
   }
@@ -290,7 +292,7 @@ export function GeminiReplay({ shot, onDone, instant = false }: { shot: ChatShot
           <Mic aria-hidden style={{ width: u(13), height: u(13), color: "#444746" }} />
         )}
       </div>
-      <p className="text-center" style={{ fontSize: fs(9), color: "#444746", marginTop: u(8.3), width: u(412) }}>Gemini is AI and can make mistakes.</p>
+      <p className="text-center" style={{ fontSize: fs(9), color: "#444746", marginTop: u(8.3), width: u(412) }}>{L.foot ? <>{L.foot[0]}<span className="underline decoration-dotted underline-offset-[2px]">{L.foot[1]}</span></> : "Gemini is AI and can make mistakes."}</p>
     </>
   );
 
@@ -299,13 +301,13 @@ export function GeminiReplay({ shot, onDone, instant = false }: { shot: ChatShot
       initial={instant ? false : { opacity: 0, y: 28, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
-      className="gem-replay relative mx-auto w-full max-w-[56rem] overflow-hidden rounded-2xl shadow-[0_40px_100px_-24px_rgba(0,0,0,0.9)]"
-      style={{ ["--bls" as string]: L.boldLs ? L.boldLs + "em" : undefined, background: "#fafafa", color: INK, containerType: "inline-size", fontFamily: "var(--font-google-sans), 'Google Sans', Roboto, Arial, sans-serif" }}
+      className={"gem-replay relative mx-auto w-full max-w-[56rem] overflow-hidden rounded-2xl shadow-[0_40px_100px_-24px_rgba(0,0,0,0.9)]" + (footer ? " flex flex-col" : "")}
+      style={{ height: footer ? FH(L.H) : undefined, ["--bls" as string]: L.boldLs ? L.boldLs + "em" : undefined, background: "#fafafa", color: INK, containerType: "inline-size", fontFamily: "var(--font-google-sans), 'Google Sans', Roboto, Arial, sans-serif" }}
     >
       {/* the red border around a Tora mention must not move the words: the capture's line breaks stay as they are */}
       <style>{".gem-replay strong{letter-spacing:var(--bls,0)}.gem-replay .tora-mark{padding:0 .04em;margin:0 calc(-.04em - 2px);border-radius:5px}"}</style>
       {/* the page, cropped to the capture's frame */}
-      <div ref={frameRef} className="relative overflow-hidden" style={{ height: FH(L.H), ["--fh" as string]: FH(L.H) }}>
+      <div ref={frameRef} className={"relative overflow-hidden" + (footer ? " min-h-0 flex-1" : "")} style={{ height: footer ? undefined : FH(L.H), ["--fh" as string]: FH(L.H) }}>
         <div ref={contentRef} style={{ padding: `${X(L.top + 1.5 * L.z)} ${X(L.W - L.right)} 0 ${X(L.left)}`, fontSize: fs(11.2), lineHeight: u(L.lh ?? 15.4) }}>
           {!sent && (
             <p className="text-center" style={{ paddingTop: u(150), fontSize: fs(26), color: "#5f6368", marginLeft: u(-60), marginRight: u(-60) }}>
@@ -347,7 +349,7 @@ export function GeminiReplay({ shot, onDone, instant = false }: { shot: ChatShot
       </div>
 
       {/* a capture that shows no prompt box: it sits just below the frame */}
-      {footer && <div style={{ padding: `${u(14)} 0 ${u(8)} ${X(L.promptX)}` }}>{promptBox}</div>}
+      {footer && <div className="shrink-0" style={{ padding: `${u(14)} 0 ${u(8)} ${X(L.promptX)}` }}>{promptBox}</div>}
     </motion.div>
   );
 }

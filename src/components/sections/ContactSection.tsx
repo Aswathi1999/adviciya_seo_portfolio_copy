@@ -1,4 +1,6 @@
 "use client";
+import { SectionLine } from "@/components/animations/SectionLine";
+import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Globe, Mail, MapPin, Phone } from "lucide-react";
@@ -17,6 +19,8 @@ export function ContactSection() {
 
   return (
     <section ref={section} id="contact" aria-labelledby="contact-title" className="relative isolate overflow-hidden bg-void py-28 md:py-44">
+      <AmbientBackdrop seed={2} ring />
+      <SectionLine />
       {/* wall of real project banners: the closing image of the page */}
       <div aria-hidden className="pointer-events-none absolute -right-[10vw] top-[4%] -z-10 w-[min(78vw,26rem)] opacity-25 sm:right-[2vw] md:opacity-100 lg:right-[3vw] lg:top-1/2 lg:-translate-y-1/2 lg:w-[min(40vw,36rem)]">
         <div ref={disc}>

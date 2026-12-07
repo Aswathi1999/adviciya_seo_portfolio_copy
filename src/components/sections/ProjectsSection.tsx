@@ -1,5 +1,8 @@
 "use client";
+import { SectionLine } from "@/components/animations/SectionLine";
+import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence } from "framer-motion";
@@ -41,6 +44,9 @@ export function ProjectsSection() {
   // featured projects lead; the rest keep their configured order
   const projects = useMemo(() => [...allProjects].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)), []);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  // the dialog renders on <body> so the section's stacking context can't put the nav above it
+  const [portalReady, setPortalReady] = useState(false);
+  useEffect(() => setPortalReady(true), []);
   const root = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -110,7 +116,9 @@ export function ProjectsSection() {
   const openP = (p: Project) => open(projects.indexOf(p));
 
   return (
-    <section ref={root} id="work" aria-labelledby="work-title" className="relative overflow-x-clip bg-white pb-28 pt-28 text-void md:pb-40 md:pt-40">
+    <section ref={root} id="work" aria-labelledby="work-title" className="relative isolate overflow-hidden bg-white pb-28 pt-28 text-void md:pb-40 md:pt-40">
+      <AmbientBackdrop tone="light" seed={0} />
+      <SectionLine tone="light" />
       <div className="wrap">
         <div className="hd-wrap max-w-[60rem]">
           <p className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.18em] text-black/55">
@@ -145,9 +153,13 @@ export function ProjectsSection() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {openIndex !== null && <ProjectDetail projects={projects} index={openIndex} onClose={close} onNavigate={(i) => open(i)} />}
-      </AnimatePresence>
+      {portalReady &&
+        createPortal(
+          <AnimatePresence>
+            {openIndex !== null && <ProjectDetail projects={projects} index={openIndex} onClose={close} onNavigate={(i) => open(i)} />}
+          </AnimatePresence>,
+          document.body,
+        )}
     </section>
   );
 }

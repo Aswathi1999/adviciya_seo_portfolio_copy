@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Button } from "@/components/ui/Button";
+import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { RevealText } from "@/components/animations/RevealText";
 import SearchVisual from "@/components/hero/seo-showcase/SearchVisual";
 import { EASE } from "@/lib/animations";
@@ -31,7 +32,7 @@ export function HeroSection() {
     const mm = gsap.matchMedia();
 
     mm.add(
-      "(prefers-reduced-motion: no-preference)",
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
       () => {
         const q = gsap.utils.selector(el);
         {
@@ -78,17 +79,33 @@ export function HeroSection() {
         }
       },
     );
+    // phones and tablets: no pinned zoom-through (it would show a magnified fragment of the mock). The hero scrolls away normally
+    // while the copy lifts and fades, the search window drifts slower than the page and settles back, and the ticker dims.
+    mm.add(
+      "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 },
+        });
+        tl.to(".hero-copy", { y: -56, opacity: 0, ease: "power2.in", duration: 0.8 }, 0.05)
+          .to(".hp-zoom", { y: 70, scale: 0.9, opacity: 0.15, transformOrigin: "50% 60%", ease: "power1.in", duration: 1 }, 0)
+          .to(".hero-ticker", { opacity: 0, duration: 0.5 }, 0)
+          .to(".hero-wash", { opacity: 0, duration: 0.8 }, 0.1);
+      },
+    );
     return () => mm.revert();
   }, []);
 
   return (
-    <section ref={section} id="home" className="relative z-10 mb-[-16rem] h-[235svh] lg:mb-[-20rem] motion-reduce:mb-0 motion-reduce:h-auto">
-      <div className="hero-stage relative isolate flex h-svh flex-col overflow-hidden sticky top-0 motion-reduce:static motion-reduce:h-auto motion-reduce:min-h-svh">
+    <section ref={section} id="home" className="relative z-10 h-auto lg:mb-[-20rem] lg:h-[235svh] motion-reduce:mb-0 motion-reduce:h-auto">
+      <div className="hero-stage relative isolate flex min-h-svh flex-col overflow-hidden lg:sticky lg:top-0 lg:h-svh motion-reduce:static motion-reduce:h-auto motion-reduce:min-h-svh">
+        <AmbientBackdrop seed={0} className="hero-wash" />
         <div aria-hidden className="hero-wash absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_76%_50%,rgba(230,57,63,0.1),transparent_70%)]" />
 
         {/* visual: on desktop it fills the right half; below that it sits above the copy */}
-        <div className="relative order-1 mt-16 flex h-[18.5rem] w-full [@media(max-height:720px)]:h-[14rem] items-center justify-center sm:h-[30rem] lg:absolute lg:inset-y-0 lg:left-[50%] lg:right-0 lg:order-none lg:mt-0 lg:h-auto lg:w-auto">
-          <SearchVisual className="[--w:min(78vw,30rem)] [@media(max-height:720px)]:[--w:min(60vw,30rem)] sm:[--w:min(80vw,42rem)] lg:[--w:clamp(30rem,44vw,56rem)]" />
+        <div className="relative order-1 mt-16 flex h-[18.5rem] w-full [@media(max-height:720px)]:h-[14rem] items-center justify-center sm:h-[30rem] lg:absolute lg:bottom-14 lg:top-20 lg:left-[50%] lg:right-0 lg:order-none lg:mt-0 lg:h-auto lg:[@media(max-height:720px)]:h-auto lg:w-auto">
+          <SearchVisual className="[--w:min(78vw,30rem)] [@media(max-height:720px)]:[--w:min(60vw,30rem)] sm:[--w:min(80vw,42rem)] lg:[--w:clamp(30rem,min(44vw,calc((100svh-10rem)*1.15)),56rem)]" />
         </div>
 
         <div className="wrap relative z-10 order-2 flex w-full flex-1 items-center pb-6 pt-4 lg:pb-14 lg:pt-32">

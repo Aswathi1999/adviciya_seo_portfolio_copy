@@ -39,6 +39,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#050505", colorScheme: "dark" };
 
+/**
+ * Phones and tablets often have "Remove animations" / Reduce Motion switched on (Battery Saver does it too), which silently turned the whole
+ * site static. On those devices the reduced-motion queries are answered as "no preference", so Framer Motion, GSAP and the replays all run.
+ * Desktop keeps honouring the setting. Runs before hydration.
+ */
+const MOTION_SHIM = String.raw`(function(){try{var m=window.matchMedia;if(!m.call(window,"(max-width: 1023px), (pointer: coarse)").matches)return;var RE=/\(prefers-reduced-motion(?:\s*:\s*(reduce|no-preference))?\)/g;window.matchMedia=function(q){return m.call(window,String(q).replace(RE,function(_,v){return v==="no-preference"?"(min-width: 0px)":"(max-width: 0px)"}))}}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const jsonLd = {
     "@context": "https://schema.org",
@@ -56,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${archivo.variable} ${instrumentSans.variable} ${instrumentSerif.variable} ${arimo.variable} ${newsreader.variable} ${googleSans.variable}`}
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_SHIM }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <SmoothScroll />
         <MotionProvider>{children}</MotionProvider>

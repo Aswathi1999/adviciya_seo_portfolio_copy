@@ -12,7 +12,7 @@ import { HlBox } from "./shared";
 const geist = Geist({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
 
 /** Backward-compatible extensions (used by the Vilvex captures); the Tora shots use none of them. */
-export type GBlockX = Exclude<GBlock, { k: "p" }> | { k: "p"; t: string; nw?: boolean };
+export type GBlockX = Exclude<GBlock, { k: "p" }> | { k: "p"; t: string; nw?: boolean } | { k: "ol"; items: GItem[] };
 export type GrokParamsX = GrokParams & {
   /** text of the previous prompt peeking in the sliver at the top: [text, y of its centre in capture px]; the sliver is then anchored to the top */
   sliverText?: [string, number];
@@ -20,6 +20,10 @@ export type GrokParamsX = GrokParams & {
   noBtn?: boolean;
   /** font size of the thought line (capture 100%-px), default 15 */
   thinkFs?: number;
+  /** extra shift of the bullet / number marker against its text (100%-Grok px, negative = further left) */
+  dotDx?: number;
+  /** extra top offset of the bullet dot (100%-Grok px) */
+  dotDy?: number;
 };
 export type GrokShotX = Omit<GrokShot, "blocks" | "p"> & {
   blocks: GBlockX[];
@@ -32,6 +36,10 @@ export type GrokShotX = Omit<GrokShot, "blocks" | "p"> & {
   sources?: { label: string; count: string; globe: string; img: string; imgW: number; imgH: number };
   /** inline icons: a word `@@name` in the text renders this image (w/h in 100%-Grok px) */
   icons?: Record<string, { src: string; w: number; h: number }>;
+  /** row under the finished answer: source favicons + count + the little action icons (images cropped from the capture); gap = px above it */
+  actions?: { favs: string; favsW: number; favsH: number; count: string; icons: string; iconsW: number; iconsH: number; gap?: number; fs?: number };
+  /** suggested follow-up pills, right-aligned above the prompt box once the answer is complete */
+  chips?: string[];
 };
 
 const LINK = "#1d8bfe";
@@ -98,6 +106,7 @@ function blockWords(b: GBlockX): number {
     case "h":
       return wordsOf(b.t);
     case "ul":
+    case "ol":
       return b.items.reduce((n, i) => n + itemWords(i), 0);
     case "table":
       return tableWords(b);
@@ -107,7 +116,7 @@ const totalWords = (shot: GrokShotX) => shot.blocks.reduce((n, b) => n + blockWo
 
 export function GrokReplay({ shot, onDone, instant = false }: { shot: GrokShotX; onDone: () => void; instant?: boolean }) {
   const reduced = useReducedMotion();
-  const { W, H, z, L, bubbleTop, boxTop, sliver, strip, caret, sliverText, noBtn, thinkFs = 15 } = shot.p;
+  const { W, H, z, L, bubbleTop, boxTop, sliver, strip, caret, sliverText, noBtn, thinkFs = 15, dotDx = 0, dotDy = 0 } = shot.p;
   /** capture pixels -> container-width units */
   const FH = `calc(100vh - 215px)`;
   const A = (px: number) => `calc(var(--fh) - ${((H - px) / W * 100).toFixed(3)}cqw)`;
@@ -194,7 +203,7 @@ export function GrokReplay({ shot, onDone, instant = false }: { shot: GrokShotX;
     return b;
   };
 
-  const renderItems = (items: GItem[], gap: number) => {
+  const renderItems = (items: GItem[], gap: number, ordered = false) => {
     const done = (it: GItem, start: number) => shown - start >= itemWords(it);
     return items.map((it, j) => {
       const start = used;
@@ -205,7 +214,11 @@ export function GrokReplay({ shot, onDone, instant = false }: { shot: GrokShotX;
       }
       return (
         <li key={j} style={{ position: "relative", listStyle: "none", marginTop: j ? s(gap) : 0, whiteSpace: it.nw ? "nowrap" : undefined }}>
-          <span aria-hidden style={{ position: "absolute", left: s(-19.5), top: s(9.5), width: s(5), height: s(5), borderRadius: "50%", background: DOT }} />
+          {ordered ? (
+            <span aria-hidden style={{ position: "absolute", right: "100%", marginRight: s(9 - dotDx), top: 0, color: MUTED, whiteSpace: "nowrap" }}>{j + 1}.</span>
+          ) : (
+            <span aria-hidden style={{ position: "absolute", left: s(-19.5 + dotDx), top: s(9.5 + dotDy), width: s(5), height: s(5), borderRadius: "50%", background: DOT }} />
+          )}
           {txt(it.t, w)}
           {it.sub && it.sub.length > 0 && <ul style={{ paddingLeft: s(28), margin: `${s(8)} 0 0` }}>{renderItems(it.sub, 8)}</ul>}
           {it.hl && done(it, start) && <span aria-hidden className="pointer-events-none absolute" style={{ inset: `${s(-4)} ${s(-3)} ${s(-4)} ${s(-24)}` }}><HlBox on={done(it, start)} radius={8} delay={0.1} /></span>}
@@ -222,7 +235,7 @@ export function GrokReplay({ shot, onDone, instant = false }: { shot: GrokShotX;
     }
     const pad = b.colX[0];
     const edges = [0, b.colX[1] - pad, b.colX[2] - pad];
-    const widths = [edges[1], edges[2] - edges[1], 1400];
+    const widths = b.colX.length > 2 ? [edges[1], edges[2] - edges[1], 1400] : [edges[1], 1400];
     const line = 24;
     const cell = (i: number): React.CSSProperties => ({ flex: `0 0 ${c(widths[i])}`, paddingLeft: c(pad), color: i ? "#4b4a48" : undefined, lineHeight: s(line), whiteSpace: "nowrap" });
     return (
@@ -275,6 +288,11 @@ export function GrokReplay({ shot, onDone, instant = false }: { shot: GrokShotX;
             if (items.some(Boolean)) el = <ul key={i} style={{ marginTop: mt, paddingLeft: s(28), lineHeight: s(24) }}>{items}</ul>;
             break;
           }
+          case "ol": {
+            const items = renderItems(b.items, 8, true);
+            if (items.some(Boolean)) el = <ol key={i} style={{ marginTop: mt, paddingLeft: s(28), lineHeight: s(24) }}>{items}</ol>;
+            break;
+          }
           case "table": {
             const t = renderTable(b);
             if (t) el = <div key={i} style={{ marginTop: mt }}>{t}</div>;
@@ -304,7 +322,7 @@ export function GrokReplay({ shot, onDone, instant = false }: { shot: GrokShotX;
       <style>{`.grok-mark{background:linear-gradient(rgba(230,57,63,.17),rgba(230,57,63,.17)) no-repeat left center/100% 100%;animation:mark-in .8s cubic-bezier(.16,1,.3,1) both;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px;margin:0 -1px}`}</style>
 
       {strip ? <span aria-hidden className="absolute inset-x-0 bottom-0" style={{ height: c(strip), background: "linear-gradient(90deg,#d9dde6,#e9e6e1 55%,#efe5d6)" }} /> : null}
-      {sliver && (
+      {sliver && answering && (
         <span aria-hidden className="absolute" style={{ left: c(sliver[0]), width: c(sliver[1]), top: sliverText ? c(sliver[2] - 60) : A(sliver[2] - 60), height: c(60), borderRadius: `0 0 ${s(18)} ${s(18)}`, background: SURFACE, boxShadow: "0 1px 4px rgba(0,0,0,.07)" }}>
           {sliverText && <span className="absolute inset-x-0 text-center whitespace-nowrap" style={{ top: c(60 - (sliver[2] - sliverText[1])), transform: "translateY(-50%)", color: "#4a4948", fontSize: fs(15.1), lineHeight: 1 }}>{sliverText[0]}</span>}
         </span>
@@ -354,11 +372,28 @@ export function GrokReplay({ shot, onDone, instant = false }: { shot: GrokShotX;
           {answering && (
             <div aria-live="polite" style={{ marginTop: s(11), color: INK }}>
               {blocks}
+              {phase === "done" && shot.actions && (
+                <div style={{ marginTop: s(shot.actions.gap ?? 10), display: "flex", alignItems: "center", height: s(24), color: "#8a8988", fontSize: fs(shot.actions.fs ?? 15) }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={shot.actions.favs} alt="" style={{ width: s(shot.actions.favsW), height: s(shot.actions.favsH), marginRight: s(5) }} />
+                  {shot.actions.count}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={shot.actions.icons} alt="" style={{ width: s(shot.actions.iconsW), height: s(shot.actions.iconsH), marginLeft: s(6) }} />
+                </div>
+              )}
               <span ref={tail} aria-hidden className="block h-0" />
             </div>
           )}
         </div>
       </div>
+
+      {phase === "done" && shot.chips && (
+        <div aria-hidden className="absolute flex flex-col items-end" style={{ right: c(W - (L + 746 * z)), top: A(boxTop - 40.5), gap: s(12) }}>
+          {shot.chips.map((t) => (
+            <span key={t} style={{ height: s(34), lineHeight: s(32), padding: `0 ${s(16)}`, borderRadius: 999, border: "1px solid #e1e0de", color: "#6b6a69", fontSize: fs(16), whiteSpace: "nowrap" }}>{t}</span>
+          ))}
+        </div>
+      )}
 
       {/* scroll-to-bottom button, as in the capture */}
       {showBtn && (

@@ -238,7 +238,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
       animate={{ clipPath: "circle(150% at 50% 100%)" }}
       exit={{ opacity: 0, transition: { duration: 0.4, ease: EASE } }}
       transition={{ duration: 0.9, ease: EASE }}
-      className="fixed inset-0 z-[100] flex flex-col bg-void outline-none"
+      className="fixed inset-0 z-[100] flex flex-col bg-void text-white outline-none"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_0%,rgba(230,57,63,0.13),transparent_70%)]" />
 
@@ -266,7 +266,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
           type="button"
           onClick={onClose}
           aria-label="Close project"
-          className={cn("group inline-flex shrink-0 items-center gap-2.5 rounded-full border border-white/20 px-4 text-[0.78rem]", compact ? "min-h-9" : "min-h-11", "font-semibold uppercase tracking-[0.1em] transition-colors hover:border-signal hover:bg-signal")}
+          className={cn("group inline-flex shrink-0 items-center gap-2.5 rounded-full border border-white/20 px-4 text-[0.78rem] text-white", compact ? "min-h-9" : "min-h-11", "font-semibold uppercase tracking-[0.1em] transition-colors hover:border-signal hover:bg-signal hover:text-white")}
         >
           <span className="hidden sm:inline">Close</span>
           <X className="size-4 transition-transform duration-500 ease-expo group-hover:rotate-90" />

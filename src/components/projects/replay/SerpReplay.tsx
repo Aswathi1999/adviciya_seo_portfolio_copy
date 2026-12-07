@@ -12,10 +12,26 @@ export type SerpResultBlockX = SerpResultBlock & {
   hlExtra?: number;
   /** override of the favicon rect (when the capture cuts it off) */
   favRect?: Rect;
+  /** shift the site / url lines (when the capture lays them out a little differently from the title) */
+  siteDy?: number;
+  urlDy?: number;
+  /** per-block kebab offset from `top` (overrides the shot-wide `t.dotsDy`) */
+  dotsDy?: number;
 };
-export type SerpPaaBlockX = SerpPaaBlock & { headFs?: number; qFs?: number };
-export type SerpBlockX = SerpResultBlockX | SerpPaaBlockX | SerpRelBlock;
-export type SerpPageShotX = Omit<SerpPageShot, "blocks" | "icons" | "hline"> & {
+export type SerpPaaBlockX = SerpPaaBlock & { headFs?: number; qFs?: number; /** per-question chevron picture (hover state of one row) */ chevAlt?: Record<number, string> };
+/** Free-form items for page parts the standard blocks cannot express (AI Overview, tabs, image cards, ...). Coordinates are capture pixels. */
+export type SerpFreeItem =
+  | { t: "text"; x: number; base: number; fs: number; text: string; color?: string; w?: 400 | 500 | 700; fam?: "gs" | "gsm"; op?: number }
+  | { t: "img"; src: string; rect: Rect; op?: number }
+  | { t: "box"; rect: Rect; bg?: string; border?: string; radius?: number }
+  /** gradient painted over content that Google fades out (AI Overview): transparent at the top, page colour at the bottom */
+  | { t: "fade"; rect: Rect }
+  /** brand highlight */
+  | { t: "hl"; rect: Rect; radius?: number };
+export type SerpFreeBlock = { k: "free"; items: SerpFreeItem[] };
+export type SerpBlockX = SerpResultBlockX | SerpPaaBlockX | SerpRelBlock | SerpFreeBlock;
+export type SerpPageShotX = Omit<SerpPageShot, "blocks" | "icons" | "hline" | "t"> & {
+  t: SerpPageShot["t"] & { /** site name set in Google Sans instead of Arial */ siteSans?: boolean };
   blocks: SerpBlockX[];
   icons: { x: { src: string; rect: Rect }; mic?: { src: string; rect: Rect }; lens?: { src: string; rect: Rect }; search?: { src: string; rect: Rect } };
   hline: number;
@@ -29,6 +45,10 @@ export type SerpPageShotX = Omit<SerpPageShot, "blocks" | "icons" | "hline"> & {
   hlineX?: number;
   /** highlight padding multiplier (capture zoom) */
   hlK?: number;
+  /** page parts on screen from the first frame (rules, pieces of chips cut by the capture): same items as a `free` block */
+  statics?: SerpFreeItem[];
+  /** shift the whole page horizontally (capture px) so the content column sits centred in the frame */
+  dx?: number;
 };
 import { useTypingAnimation } from "@/hooks/useTypingAnimation";
 import { EASE } from "@/lib/animations";
@@ -39,6 +59,7 @@ const arimo = Arimo({ subsets: ["latin"], weight: ["400", "700"], display: "swap
 
 /** Result titles are set in Google Sans on every page except the first capture. */
 const gsans = Google_Sans({ subsets: ["latin"], weight: ["400"], display: "swap" });
+const gsansMed = Google_Sans({ subsets: ["latin"], weight: ["500"], display: "swap" });
 
 const INK = "#16171a";
 const BODY = "#6c6c6c";
@@ -71,7 +92,7 @@ function Img({ c, src, rect, style }: { c: Ctx; src: string; rect: Rect; style?:
 }
 
 /** **bold** and __link__ markup, plus the inline picture marker. */
-function Fmt({ c, src, bold, boldColor = c.th.bold, inline }: { c: Ctx; src: string; bold?: boolean; boldColor?: string; inline?: SerpResultBlock["inline"] }) {
+function Fmt({ c, src, bold, boldColor = c.th.bold, inline, weight = 400 }: { c: Ctx; src: string; bold?: boolean; boldColor?: string; inline?: SerpResultBlock["inline"]; weight?: number }) {
   const parts = src.split(/(\*\*|__|\^\^|~~)/);
   let b = !!bold;
   let l = false;
@@ -84,7 +105,7 @@ function Fmt({ c, src, bold, boldColor = c.th.bold, inline }: { c: Ctx; src: str
     if (p === "^^") { blue = !blue; return; }
     if (p === "~~") { strike = !strike; return; }
     if (!p) return;
-    const style: React.CSSProperties = { fontWeight: b ? 700 : 400, color: blue ? c.th.title : l ? c.th.link : b ? boldColor : undefined, textDecoration: l ? "underline" : strike ? "line-through" : undefined };
+    const style: React.CSSProperties = { fontWeight: b ? 700 : weight, color: blue ? c.th.title : l ? c.th.link : b ? boldColor : undefined, textDecoration: l ? "underline" : strike ? "line-through" : undefined };
     const bits = p.split("￼");
     bits.forEach((bit, j) => {
       if (j > 0 && inline) {
@@ -106,14 +127,14 @@ function Result({ c, s, b }: { c: Ctx; s: SerpPageShotX; b: SerpResultBlockX }) 
   return (
     <>
       <Img c={c} src={b.fav} rect={b.favRect ?? [s.left - 1, b.top - 1, s.favSize + 2, s.favSize + 2]} />
-      <Txt c={c} x={tx} base={b.top + t.site} fs={t.siteFs} color={c.th.site}>{b.site}</Txt>
-      <Txt c={c} x={tx} base={b.top + t.url} fs={t.urlFs} color={c.th.url}>{b.url}</Txt>
-      <Img c={c} src={`${s.logo.src.replace("logo", "dots")}`} rect={[b.dotsX, b.top + t.dotsDy, ...(s.dots ?? (small ? [5, 16] : [6, 17]))] as Rect} />
+      <Txt c={c} x={tx} base={b.top + t.site + (b.siteDy ?? 0)} fs={t.siteFs} color={c.th.site} family={t.siteSans ? `${gsans.style.fontFamily}, Arial, sans-serif` : undefined}>{b.site}</Txt>
+      <Txt c={c} x={tx} base={b.top + t.url + (b.urlDy ?? 0)} fs={t.urlFs} color={c.th.url}>{b.url}</Txt>
+      <Img c={c} src={`${s.logo.src.replace("logo", "dots")}`} rect={[b.dotsX, b.top + (b.dotsDy ?? t.dotsDy), ...(s.dots ?? (small ? [5, 16] : [6, 17]))] as Rect} />
       {b.title.map((ln, i) => (
-        <Txt key={i} c={c} x={s.left + 0.2} base={b.top + t.title + i * (b.titlePitch ?? 0)} fs={t.titleFs} color={b.visited ? c.th.visited : c.th.title} family={t.titleSans ? `${gsans.style.fontFamily}, Arial, sans-serif` : undefined}>{ln}</Txt>
+        <Txt key={i} c={c} x={s.left + 0.2} base={b.top + t.title + i * (b.titlePitch ?? 0)} fs={t.titleFs} color={b.visited ? c.th.visited : c.th.title} family={t.titleSans ? `${gsans.style.fontFamily}, Arial, sans-serif` : undefined}>{t.titleSans ? arabicRuns(ln) : ln}</Txt>
       ))}
       {b.snip.map((ln, i) => (
-        <Txt key={i} c={c} x={s.left} base={snipBase(i)} fs={t.snipFs} color={c.th.body}><Fmt c={c} src={ln} inline={i === 0 ? b.inline : undefined} /></Txt>
+        <Txt key={i} c={c} x={s.left} base={snipBase(i)} fs={t.snipFs} color={c.th.body}><Fmt c={c} src={ln} inline={b.inline} /></Txt>
       ))}
       {b.meta && (
         <>
@@ -129,6 +150,28 @@ function Result({ c, s, b }: { c: Ctx; s: SerpPageShotX; b: SerpResultBlockX }) 
   );
 }
 
+function Free({ c, b }: { c: Ctx; b: SerpFreeBlock }) {
+  return (
+    <>
+      {b.items.map((it, i) => {
+        if (it.t === "text") {
+          const fam = it.fam === "gs" ? gsans.style.fontFamily : it.fam === "gsm" ? gsansMed.style.fontFamily : undefined;
+          const col = it.color ?? c.th.ink;
+          return (
+            <div key={i} style={{ position: "absolute", left: c.u(it.x), top: c.u(it.base - BASE * it.fs), fontSize: c.u(it.fs), lineHeight: 1, whiteSpace: "pre", color: col, fontWeight: it.w ?? 400, opacity: it.op, fontFamily: fam ? `${fam}, Arial, sans-serif` : undefined }}>
+              <Fmt c={c} src={it.text} boldColor={col} weight={it.w ?? 400} />
+            </div>
+          );
+        }
+        if (it.t === "img") return <Img key={i} c={c} src={it.src} rect={it.rect} style={{ opacity: it.op }} />;
+        if (it.t === "box") return <div key={i} style={{ position: "absolute", left: c.u(it.rect[0]), top: c.u(it.rect[1]), width: c.u(it.rect[2]), height: c.u(it.rect[3]), boxSizing: "border-box", background: it.bg, border: it.border ? `${c.u(1)} solid ${it.border}` : undefined, borderRadius: it.radius ? c.u(it.radius) : undefined }} />;
+        if (it.t === "fade") return <div key={i} style={{ position: "absolute", left: c.u(it.rect[0]), top: c.u(it.rect[1]), width: c.u(it.rect[2]), height: c.u(it.rect[3]), background: `linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 38%, rgba(255,255,255,0.87) 62%, ${c.th.bg} 100%)` }} />;
+        return null;
+      })}
+    </>
+  );
+}
+
 function Paa({ c, s, b }: { c: Ctx; s: SerpPageShotX; b: SerpPaaBlockX }) {
   return (
     <>
@@ -136,7 +179,7 @@ function Paa({ c, s, b }: { c: Ctx; s: SerpPageShotX; b: SerpPaaBlockX }) {
       {b.qs.map((q, i) => (
         <div key={q}>
           <Txt c={c} x={s.left - 0.3} base={b.qBase + i * b.pitch} fs={b.qFs ?? 20.1} color={c.th.ink}>{q}</Txt>
-          <Img c={c} src={b.chev} rect={[b.chevRect[0], b.chevRect[1] + i * b.pitch, b.chevRect[2], b.chevRect[3]]} />
+          <Img c={c} src={b.chevAlt?.[i] ?? b.chev} rect={[b.chevRect[0], b.chevRect[1] + i * b.pitch, b.chevRect[2], b.chevRect[3]]} />
         </div>
       ))}
       {b.divs.map((y) => (
@@ -219,6 +262,7 @@ export function SerpPageReplay({ shot, onDone }: { shot: SerpPageShotX; onDone: 
       const bottom = tora.top + t.snip + (tora.belowDy ?? 0) + (lines - 1) * t.pitch + 22 * k + (tora.hlExtra ?? 0);
       return [shot.left - 18 * k, tora.top - 15 * k, shot.colRight - shot.left + 36 * k, bottom - tora.top + 15 * k] as Rect;
     });
+  const freeHl = shot.blocks.flatMap((b) => (b.k === "free" ? b.items.filter((it): it is Extract<SerpFreeItem, { t: "hl" }> => it.t === "hl") : []));
   const caretOn = phase === "typing";
 
   return (
@@ -231,6 +275,8 @@ export function SerpPageReplay({ shot, onDone }: { shot: SerpPageShotX; onDone: 
       className={`relative mx-auto w-full max-w-[64rem] overflow-hidden rounded-2xl bg-white shadow-[0_40px_100px_-24px_rgba(0,0,0,0.9)] ${arimo.className}`}
       style={{ background: th.bg, containerType: "inline-size", aspectRatio: `${shot.W} / ${shot.H}`, fontFamily: `${arimo.style.fontFamily}, Arial, sans-serif` }}
     >
+      {shot.hline > 0 && <div style={{ position: "absolute", left: c.u(shot.hlineX ?? 0), right: 0, top: c.u(shot.hline), height: c.u(1), background: th.hline }} />}
+      <div className="absolute inset-0" style={{ transform: shot.dx ? `translateX(${c.u(shot.dx)})` : undefined }}>
       {/* header */}
       <Img c={c} src={shot.logo.src} rect={shot.logo.rect} />
       <div style={{ position: "absolute", left: c.u(bx), top: c.u(by), width: c.u(bw), height: c.u(bh), boxSizing: "border-box", border: `${c.u(1)} solid ${th.boxBorder}`, borderRadius: 999, background: th.boxBg, boxShadow: th.shadow ? `0 ${c.u(3)} ${c.u(12)} rgba(32,33,36,.095)` : undefined, overflow: "hidden" }}>
@@ -248,23 +294,35 @@ export function SerpPageReplay({ shot, onDone }: { shot: SerpPageShotX; onDone: 
       {shot.icons.lens && <Img c={c} src={shot.icons.lens.src} rect={shot.icons.lens.rect} />}
       {shot.icons.search && <Img c={c} src={shot.icons.search.src} rect={shot.icons.search.rect} />}
       {shot.edge && <Img c={c} src={shot.edge.src} rect={shot.edge.rect} />}
-      {shot.hline > 0 && <div style={{ position: "absolute", left: c.u(shot.hlineX ?? 0), right: 0, top: c.u(shot.hline), height: c.u(1), background: th.hline }} />}
+      {shot.statics && <Free c={c} b={{ k: "free", items: shot.statics }} />}
       {shot.strips?.map((r, i) => <div key={i} style={{ position: "absolute", left: 0, right: 0, top: c.u(r.y), height: c.u(r.h), background: r.color }} />)}
 
       {/* results */}
       {shot.blocks.map((b, i) => (
         i < shown && (
           <motion.div key={i} className="absolute inset-0" initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
-            {b.k === "res" ? <Result c={c} s={shot} b={b} /> : b.k === "paa" ? <Paa c={c} s={shot} b={b} /> : <Related c={c} s={shot} b={b} />}
+            {b.k === "res" ? <Result c={c} s={shot} b={b} /> : b.k === "paa" ? <Paa c={c} s={shot} b={b} /> : b.k === "free" ? <Free c={c} b={b} /> : <Related c={c} s={shot} b={b} />}
           </motion.div>
         )
       ))}
 
+      {hl && freeHl.map((h, i) => (
+        <div key={"f" + i} aria-hidden className="pointer-events-none absolute" style={{ left: c.u(h.rect[0]), top: c.u(h.rect[1]), width: c.u(h.rect[2]), height: c.u(h.rect[3]) }}>
+          <HlBox on radius={h.radius ?? 10} delay={0} />
+        </div>
+      ))}
       {hl && hlRects.map((hlRect, i) => (
         <div key={i} aria-hidden className="pointer-events-none absolute" style={{ left: c.u(hlRect[0]), top: c.u(hlRect[1]), width: c.u(hlRect[2]), height: c.u(hlRect[3]) }}>
           <HlBox on radius={10} delay={0} />
         </div>
       ))}
+      </div>
     </motion.div>
   );
+}
+
+/** Arabic runs inside a Google Sans title are drawn in Arial, as Google's page does (Google Sans has no Arabic on the live page). */
+function arabicRuns(s: string): React.ReactNode {
+  if (!/[\u0600-\u06FF]/.test(s)) return s;
+  return s.split(/([\u0600-\u06FF][\u0600-\u06FF\s]*[\u0600-\u06FF]|[\u0600-\u06FF])/).map((p, i) => (i % 2 ? <span key={i} style={{ fontFamily: "Arial, sans-serif" }}>{p}</span> : p));
 }

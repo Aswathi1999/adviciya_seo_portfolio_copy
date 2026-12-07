@@ -1,4 +1,5 @@
 "use client";
+import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { RevealText } from "@/components/animations/RevealText";
@@ -22,6 +23,7 @@ export function ShowcaseSection() {
 
   return (
     <section id="showcase" aria-labelledby="showcase-title" className="relative isolate overflow-hidden bg-deep py-28 md:py-40">
+      <AmbientBackdrop seed={1} ring />
       {/* a quiet working surface: a fine grid and a soft light, with none of the hero's red illumination */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(75%_60%_at_65%_40%,#000,transparent)]" />
 

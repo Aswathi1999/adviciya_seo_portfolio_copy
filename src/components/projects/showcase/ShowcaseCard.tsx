@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { getResultTabs, type Project } from "@/data/projects";
@@ -15,13 +16,50 @@ export function ShowcaseCard({ project, index, onOpen }: Props) {
   const tabs = getResultTabs(project);
   const has = tabs.length > 0;
   const label = has ? "View Search Results" : "View Project";
+  const frame = useRef<HTMLDivElement>(null);
+
+  // pointer devices: the preview leans toward the cursor and a red light follows it
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = frame.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    el.style.setProperty("--ry", `${((x - 0.5) * 7).toFixed(2)}deg`);
+    el.style.setProperty("--rx", `${(-(y - 0.5) * 5).toFixed(2)}deg`);
+  };
+  const onLeave = () => {
+    const el = frame.current;
+    if (!el) return;
+    el.style.setProperty("--ry", "0deg");
+    el.style.setProperty("--rx", "0deg");
+  };
+
+  // touch devices have no hover: one red sheen sweeps across the preview as the card scrolls into view
+  useEffect(() => {
+    const el = frame.current;
+    if (!el || !window.matchMedia("(hover: none)").matches) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      el.classList.add("pj-sheen-on");
+      io.disconnect();
+    }, { threshold: 0.55 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <li className="pj-card group relative list-none lg:odd:translate-y-0 lg:even:translate-y-24" data-side={index % 2 === 0 ? "l" : "r"}>
       <div className="pj-move will-change-transform">
         {/* the site, in a browser frame */}
         <div
-          className="pj-frame relative cursor-pointer overflow-hidden rounded-[22px] border border-black/10 bg-[#f2f2f3]"
+          ref={frame}
+          onPointerMove={onMove}
+          onPointerLeave={onLeave}
+          className="pj-frame pj-tilt relative cursor-pointer overflow-hidden rounded-[22px] border border-black/10 bg-[#f2f2f3]"
           onClick={() => onOpen(project)}
           aria-hidden
         >
@@ -53,6 +91,12 @@ export function ShowcaseCard({ project, index, onOpen }: Props) {
                 <span className="display text-[clamp(1.6rem,4vw,3rem)] text-white/90">{project.domain.split(".")[0]}</span>
               </div>
             )}
+            <span aria-hidden className="pj-glow pointer-events-none absolute inset-0" />
+            <span aria-hidden className="pj-sheen pointer-events-none absolute inset-0" />
+            <span aria-hidden className="pj-tag pointer-events-none absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_10px_30px_-8px_rgba(230,57,63,0.7)]">
+              {has ? "View results" : "View project"}
+              <ArrowRight className="size-3.5" />
+            </span>
             <span aria-hidden className="tnum absolute bottom-4 left-4 rounded-full bg-black/70 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-white backdrop-blur-sm">
               {String(index + 1).padStart(2, "0")}
             </span>

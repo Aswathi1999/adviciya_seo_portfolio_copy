@@ -22,6 +22,8 @@ export type GptCardX = Omit<GptCard, "badge"> & {
   badge?: { t: string; tone: "green" | "blue" | "grey" };
   /** full-size, un-bulleted lines directly under the badge / meta (flush with the title) */
   lead?: string[];
+  /** extra margin above the second and later lead lines (zoom units) */
+  leadGap?: number;
   /** margin above the first lead line (zoom units) */
   leadMt?: number;
   /** full-size, un-bulleted lines under the list (flush with the title) */
@@ -42,8 +44,21 @@ export type GptCardX = Omit<GptCard, "badge"> & {
   /** source row sits flush with the title (not indented like a bullet); `sourceMt` is its top margin (zoom units) */
   sourceFlush?: boolean;
   sourceMt?: number;
+  /** listing without a "1." number in front of the name */
+  nonum?: boolean;
+  /** left offset of the bullet dots (zoom units), default 8.25 */
+  bulletL?: number;
 };
+/** extra block kinds: plain bullet / numbered lists, tables, full-width pictures, paragraphs with their own size / margin / chip icon */
+export type GptBlockX =
+  | { k: "ul"; items: string[]; mt?: number; lh?: number; bulletL?: number; textL?: number }
+  | { k: "ol"; items: string[]; mt?: number; lh?: number; numL?: number; textL?: number; gap?: number }
+  | { k: "table"; head: string[]; rows: string[][]; mt?: number; x: number[]; right?: boolean; headH: number; rowH: number; size?: number }
+  | { k: "img"; src: string; w: number; mt?: number; radius?: number }
+  | { k: "px"; t: string; chip?: { t: string; extra?: string; iconSrc?: string }; mt?: number; size?: number; lh?: number; color?: string };
 export type GptShotX = {
+  /** font-size multiplier on top of the zoom (Open Sans vs the capture's Segoe UI line lengths) */
+  fz?: number;
   /** the capture has no prompt box in view: no cover strip behind it, the thread runs to the frame's edge */
   fullBleed?: boolean;
   /** line height of lead / flush lines (zoom units), default = list line height */
@@ -62,8 +77,16 @@ const BORDER = "#efefef";
 /** words as the streamer counts them (the trailing link arrow is an icon, not a word) */
 const wc = (s?: string) => (s ? wordsOf(s.replace(/ ↗/g, "")) : 0);
 
+const title = (c: GptCardX) => (c.nonum ? c.name : `${c.no}. ${c.name}`);
+
 /** strings of a block in the order they stream */
-function parts(b: GptBlock): string[] {
+function parts(b0: GptBlock): string[] {
+  const bx = b0 as unknown as GptBlockX;
+  if (bx.k === "ul" || bx.k === "ol") return bx.items;
+  if (bx.k === "table") return [...bx.head, ...bx.rows.flat()];
+  if (bx.k === "px") return bx.chip ? [bx.t, "x"] : [bx.t];
+  if (bx.k === "img") return [];
+  const b = b0;
   switch (b.k) {
     case "p":
       return b.chip ? [b.t, "x"] : [b.t];
@@ -72,7 +95,7 @@ function parts(b: GptBlock): string[] {
     case "card": {
       const c = b.c;
       return [
-        `${c.no}. ${c.name}`,
+        title(c as GptCardX),
         c.badge?.t ?? "",
         c.rating ? `${c.rating.v} ${c.rating.n}` : "",
         c.meta ?? "",
@@ -120,7 +143,7 @@ export function ChatGptReplay({ shot, onDone, instant = false }: { shot: ChatGpt
   const u = (px: number) => `${((px / W) * 100).toFixed(3)}cqw`;
   /** zoom units (px at 100% browser zoom) -> container width */
   const z = (n: number) => u(n * zoom);
-  const fs = (n: number) => z(n * FS);
+  const fs = (n: number) => z(n * FS * ((shot as ChatGptShot & GptShotX).fz ?? 1));
 
   useEffect(() => {
     if (reduced) {
@@ -183,7 +206,7 @@ export function ChatGptReplay({ shot, onDone, instant = false }: { shot: ChatGpt
   const sx = shot as ChatGptShot & GptShotX;
   const renderCard = (c0: GptCard, key: number, first: boolean, last: boolean) => {
     const c = c0 as unknown as GptCardX;
-    const wName = take(`${c.no}. ${c.name}`);
+    const wName = take(title(c));
     const wBadge = take(c.badge?.t);
     const wRating = take(c.rating ? `${c.rating.v} ${c.rating.n}` : undefined);
     const wMeta = take(c.meta);
@@ -214,7 +237,7 @@ export function ChatGptReplay({ shot, onDone, instant = false }: { shot: ChatGpt
           <img src={c.thumb} alt="" draggable={false} style={{ width: u(shot.thumbW), height: "auto", flexShrink: 0, marginRight: u(shot.thumbGap), display: "block" }} />
           <div className="min-w-0 flex-1">
             <div style={{ fontSize: fs(16), lineHeight: z(28), fontWeight: 600, color: INK }}>
-              <Rich src={`${c.no}. __${c.name}__${c.nameTail ?? ""}`} budget={c.nameTail && wName >= wc(`${c.no}. ${c.name}`) ? wName + 1 : wName} />
+              <Rich src={`${c.nonum ? "" : `${c.no}. `}__${c.name}__${c.nameTail ?? ""}`} budget={c.nameTail && wName >= wc(title(c)) ? wName + 1 : wName} />
             </div>
             {wBadge > 0 && (
               <div style={{ marginTop: z(c.badgeMt ?? 2.7), marginBottom: 0, display: "flex" }}>
@@ -248,7 +271,7 @@ export function ChatGptReplay({ shot, onDone, instant = false }: { shot: ChatGpt
             )}
             {(c.lead ?? []).map((it, j) =>
               wLead[j] > 0 ? (
-                <div key={j} style={{ marginTop: j === 0 ? z(c.leadMt ?? 2.5) : 0, fontSize: fs(16), lineHeight: z(sx.leadLh ?? shot.lhL), color: INK }}>
+                <div key={j} style={{ marginTop: j === 0 ? z(c.leadMt ?? 2.5) : z(c.leadGap ?? 0), fontSize: fs(16), lineHeight: z(sx.leadLh ?? shot.lhL), color: INK }}>
                   <LinkRich src={it} budget={wLead[j]} arrow={z(13)} />
                 </div>
               ) : null,
@@ -258,7 +281,7 @@ export function ChatGptReplay({ shot, onDone, instant = false }: { shot: ChatGpt
                 {c.bullets.map((it, j) =>
                   wB[j] > 0 ? (
                     <li key={j} style={{ position: "relative", listStyle: "none", paddingLeft: textLeft }}>
-                      <span aria-hidden style={{ position: "absolute", left: z(8.25), top: "50%", width: z(6), height: z(6), marginTop: z(-3), borderRadius: "50%", background: INK }} />
+                      <span aria-hidden style={{ position: "absolute", left: z(c.bulletL ?? 8.25), top: "50%", width: z(6), height: z(6), marginTop: z(-3), borderRadius: "50%", background: INK }} />
                       <LinkRich src={it} budget={wB[j]} arrow={z(13)} />
                     </li>
                   ) : null,
@@ -320,12 +343,96 @@ export function ChatGptReplay({ shot, onDone, instant = false }: { shot: ChatGpt
     ? shot.blocks.map((b, i) => {
         const prev = i > 0 ? shot.blocks[i - 1] : undefined;
         const next = shot.blocks[i + 1];
+        const bx = b as unknown as GptBlockX;
+        const gapAfter = !prev ? 0 : prev.k === "card" ? z(14.4) : prev.k === "h" ? z(9) : z(shot.pGap);
+        switch (bx.k) {
+          case "ul": {
+            const w = bx.items.map(take);
+            if (!(w[0] > 0)) return null;
+            return (
+              <ul key={i} style={{ marginTop: bx.mt !== undefined ? z(bx.mt) : gapAfter, fontSize: fs(16), lineHeight: z(bx.lh ?? shot.lhL), color: INK }}>
+                {bx.items.map((it, j) =>
+                  w[j] > 0 ? (
+                    <li key={j} style={{ position: "relative", listStyle: "none", paddingLeft: z(bx.textL ?? 32) }}>
+                      <span aria-hidden style={{ position: "absolute", left: z(bx.bulletL ?? 8.25), top: "50%", width: z(6), height: z(6), marginTop: z(-3), borderRadius: "50%", background: INK }} />
+                      <LinkRich src={it} budget={w[j]} arrow={z(13)} />
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            );
+          }
+          case "ol": {
+            const w = bx.items.map(take);
+            if (!(w[0] > 0)) return null;
+            return (
+              <ol key={i} style={{ marginTop: bx.mt !== undefined ? z(bx.mt) : gapAfter, fontSize: fs(16), lineHeight: z(bx.lh ?? shot.lhL), color: INK }}>
+                {bx.items.map((it, j) =>
+                  w[j] > 0 ? (
+                    <li key={j} style={{ position: "relative", listStyle: "none", paddingLeft: z(bx.textL ?? 32), marginTop: j ? z(bx.gap ?? 0) : 0 }}>
+                      <span aria-hidden style={{ position: "absolute", left: z(bx.numL ?? 0), fontWeight: 600 }}>{j + 1}.</span>
+                      <LinkRich src={it} budget={w[j]} arrow={z(13)} />
+                    </li>
+                  ) : null,
+                )}
+              </ol>
+            );
+          }
+          case "table": {
+            const wh = bx.head.map(take);
+            const wr = bx.rows.map((r) => r.map(take));
+            if (!(wh[0] > 0)) return null;
+            const cell = (txt: string, wd: number, ci: number, bold: boolean) =>
+              wd > 0 ? (
+                <span key={ci} style={{ position: "absolute", top: 0, ...(bx.right && ci === bx.x.length - 1 ? { right: z(bx.x[ci]) } : { left: z(bx.x[ci]) }), fontWeight: bold ? 600 : 500, whiteSpace: "nowrap" }}>
+                  <Rich src={txt} budget={wd} />
+                </span>
+              ) : null;
+            return (
+              <div key={i} style={{ marginTop: bx.mt !== undefined ? z(bx.mt) : gapAfter, fontSize: fs(bx.size ?? 14), color: INK }}>
+                <div className="relative" style={{ height: z(bx.headH), lineHeight: z(bx.headH) }}>{bx.head.map((t, ci) => cell(t, wh[ci], ci, true))}</div>
+                {bx.rows.map((r, ri) =>
+                  wr[ri][0] > 0 ? (
+                    <div key={ri} className="relative" style={{ height: z(bx.rowH), lineHeight: z(bx.rowH), borderTop: `1px solid ${BORDER}` }}>
+                      {r.map((t, ci) => cell(t, wr[ri][ci], ci, false))}
+                    </div>
+                  ) : null,
+                )}
+              </div>
+            );
+          }
+          case "img":
+            return shown >= used ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={bx.src} alt="" draggable={false} style={{ display: "block", marginTop: bx.mt !== undefined ? z(bx.mt) : z(14.4), width: u(bx.w), height: "auto", borderRadius: z(bx.radius ?? 14) }} />
+            ) : null;
+          case "px": {
+            const w = take(bx.t);
+            const wChip = bx.chip ? take("x") : 0;
+            if (!(w > 0)) return null;
+            return (
+              <p key={i} style={{ marginTop: bx.mt !== undefined ? z(bx.mt) : gapAfter, fontSize: fs(bx.size ?? 16), lineHeight: z(bx.lh ?? shot.lhP), color: bx.color ?? INK }}>
+                <LinkRich src={bx.t} budget={w} arrow={z(13)} />
+                {wChip > 0 && bx.chip && (
+                  <span className="inline-flex items-center align-middle" style={{ marginLeft: z(8), height: z(17), padding: `0 ${z(7)} 0 ${z(3)}`, borderRadius: 999, background: "#f3f3f3", fontSize: fs(10), color: "#9a9a9a", gap: z(5) }}>
+                    {bx.chip.iconSrc && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={bx.chip.iconSrc} alt="" style={{ width: z(12), height: z(12), borderRadius: "50%", objectFit: "contain" }} />
+                    )}
+                    <span>{bx.chip.t}</span>
+                    {bx.chip.extra && <span>{bx.chip.extra}</span>}
+                  </span>
+                )}
+              </p>
+            );
+          }
+        }
         switch (b.k) {
           case "p": {
             const w = take(b.t);
             const wChip = b.chip ? take("x") : 0;
             if (!(w > 0)) return null;
-            const mt = !prev ? 0 : prev.k === "card" ? z(14.4) : prev.k === "h" ? z(9) : z(shot.pGap);
+            const mt = !prev ? 0 : (b as { mt?: number }).mt !== undefined ? z((b as { mt?: number }).mt!) : prev.k === "card" ? z(14.4) : prev.k === "h" ? z(9) : z(shot.pGap);
             return (
               <p key={i} style={{ marginTop: mt, fontSize: fs(16), lineHeight: z(shot.lhP), color: INK }}>
                 <Rich src={b.t} budget={w} />
@@ -346,7 +453,7 @@ export function ChatGptReplay({ shot, onDone, instant = false }: { shot: ChatGpt
             const w = take(b.t);
             if (!(w > 0)) return null;
             return (
-              <h3 key={i} style={{ marginTop: !prev ? 0 : z(shot.hMt), fontSize: fs(18), lineHeight: z(28), fontWeight: 600, color: INK }}>
+              <h3 key={i} style={{ marginTop: !prev ? 0 : z((b as { mt?: number }).mt ?? shot.hMt), fontSize: fs((b as { size?: number }).size ?? 18), lineHeight: z(28), fontWeight: 600, color: INK }}>
                 <Rich src={b.t} budget={w} />
               </h3>
             );

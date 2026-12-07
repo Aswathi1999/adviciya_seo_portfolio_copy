@@ -1,3 +1,4 @@
+import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { Mail, Phone } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { site } from "@/data/site";
@@ -20,7 +21,8 @@ const iconBtn =
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-void">
+    <footer className="relative isolate overflow-hidden border-t border-white/10 bg-void">
+      <AmbientBackdrop seed={1} />
       <div className="wrap flex flex-col gap-10 py-14 md:flex-row md:items-end md:justify-between">
         <div className="space-y-6">
           <Logo height={44} />

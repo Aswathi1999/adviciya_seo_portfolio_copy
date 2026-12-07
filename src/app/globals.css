@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Reduced motion is honoured on desktop only; phones and tablets always animate (see the matchMedia shim in layout.tsx). */
+@custom-variant motion-reduce (@media (prefers-reduced-motion: reduce) and (min-width: 1024px) and (pointer: fine));
+
 @theme {
   --color-signal: #e6393f;
   --color-void: #050505;
@@ -192,7 +195,7 @@ html.lenis body {
   overflow: clip;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) and (pointer: fine) {
   html {
     scroll-behavior: auto;
   }
@@ -230,7 +233,7 @@ html.lenis body {
 .wall-down {
   animation-name: wall-down;
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) and (pointer: fine) {
   .wall-track {
     animation: none;
   }
@@ -254,7 +257,7 @@ html.lenis body {
 .flow-dot {
   animation: flow-dot 3.4s var(--ease-expo) infinite;
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) and (pointer: fine) {
   .flow-dot {
     animation: none;
     opacity: 0;
@@ -270,7 +273,7 @@ html.lenis body {
 .flow-scan {
   animation: flow-scan 1.8s var(--ease-expo) infinite;
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) and (pointer: fine) {
   .flow-scan { animation: none; }
 }
 
@@ -288,7 +291,7 @@ html.lenis body {
 .marquee-track { animation: marquee var(--marquee-s, 70s) linear infinite; will-change: transform; }
 .marquee:hover .marquee-track,
 .marquee:focus-within .marquee-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) and (pointer: fine) {
   .marquee { overflow-x: auto; }
   .marquee-track { animation: none; }
 }
@@ -296,7 +299,7 @@ html.lenis body {
 /* "working" label on AI replays: solid text that breathes while the engine is answering */
 .shimmer-text { color: rgba(255,255,255,0.85); animation: think-pulse 1.4s ease-in-out infinite; }
 @keyframes think-pulse { 50% { opacity: 0.4; } }
-@media (prefers-reduced-motion: reduce) { .shimmer-text { animation: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) and (pointer: fine) { .shimmer-text { animation: none; } }
 
 /* a Tora mention inside a replayed page: a red border draws in around it, nothing else changes */
 .tora-mark {
@@ -313,3 +316,34 @@ html.lenis body {
   from { background-size: 0% 100%; }
   to { background-size: 100% 100%; }
 }
+
+/* Ambient section backdrops (AmbientBackdrop): transform/opacity only */
+@keyframes amb-drift-a { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6rem,4rem,0) scale(1.15); } }
+@keyframes amb-drift-b { 0%,100% { transform: translate3d(0,0,0) scale(1.1); } 50% { transform: translate3d(-5rem,-5rem,0) scale(0.92); } }
+@keyframes amb-spin { to { transform: rotate(360deg); } }
+@keyframes amb-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes amb-rise { 0% { transform: translate3d(0,0,0); opacity: 0; } 12% { opacity: 0.7; } 85% { opacity: 0.35; } 100% { transform: translate3d(1.5rem,-100vh,0); opacity: 0; } }
+@keyframes amb-scan { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(100vh); opacity: 0; } }
+.amb-glow { will-change: transform; }
+.amb-drift-a { animation: amb-drift-a 26s ease-in-out infinite; }
+.amb-drift-b { animation: amb-drift-b 32s ease-in-out infinite; }
+.amb-spin { animation: amb-spin 48s linear infinite; }
+.amb-spin-rev { animation: amb-spin-rev 64s linear infinite; }
+.amb-rise { animation: amb-rise 20s linear infinite; will-change: transform; }
+.amb-scan { animation: amb-scan 11s linear infinite; }
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) and (pointer: fine) {
+  .amb-drift-a, .amb-drift-b, .amb-spin, .amb-spin-rev, .amb-rise, .amb-scan { animation: none; }
+}
+
+/* Project cards: cursor tilt + red light, "view results" tag, one sheen on touch screens */
+.pj-tilt { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.5s var(--ease-expo), box-shadow 0.5s var(--ease-expo); will-change: transform; }
+.pj-tilt:hover { box-shadow: 0 36px 70px -28px rgba(5,5,5,0.5), 0 0 0 1px rgba(230,57,63,0.35); }
+.pj-glow { opacity: 0; transition: opacity 0.5s ease; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(230,57,63,0.32), transparent 60%); mix-blend-mode: screen; }
+.pj-tilt:hover .pj-glow { opacity: 1; }
+.pj-sheen { opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.28) 48%, rgba(230,57,63,0.28) 52%, transparent 65%); transform: translateX(-120%); }
+.pj-sheen-on .pj-sheen { animation: pj-sheen 1.5s var(--ease-expo) 0.2s 1 both; }
+@keyframes pj-sheen { 0% { opacity: 1; transform: translateX(-120%); } 100% { opacity: 1; transform: translateX(120%); } }
+.pj-tag { opacity: 0; transform: translateY(14px); transition: opacity 0.45s ease, transform 0.55s var(--ease-expo); }
+.pj-tilt:hover .pj-tag, .pj-tilt:focus-within .pj-tag { opacity: 1; transform: translateY(0); }
+@media (hover: none) { .pj-tag { opacity: 1; transform: none; } .pj-tilt { transform: none; } }
+@media (prefers-reduced-motion: reduce) and (min-width: 1024px) and (pointer: fine) { .pj-tilt { transform: none !important; } .pj-sheen-on .pj-sheen { animation: none; } }

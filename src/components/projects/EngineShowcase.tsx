@@ -7,6 +7,8 @@ import { GrokReplay } from "./replay/GrokReplay";
 import { SerpPageReplay } from "./replay/SerpReplay";
 import { MapsPageReplay } from "./replay/MapsPageReplay";
 import { ChatGptReplay } from "./replay/ChatGptReplay";
+import { ClaudeReplay } from "./replay/ClaudeReplay";
+import type { ClaudeShot } from "@/data/adviciya-claude";
 import { chatgptShots } from "@/data/replay-chatgpt";
 import { grokShots } from "@/data/replay-grok";
 import { serpShots } from "@/data/replay-serp";
@@ -80,6 +82,7 @@ export function EngineShowcase({ gallery, onDone }: { gallery: EngineGallery; on
       {gallery.id === "grok" && <GrokReplay key={key} shot={shots[idx] as (typeof grokShots)[number]} onDone={finish} instant={idx > 0} />}
       {gallery.id === "serp" && <SameHeight key={key}><SerpPageReplay shot={shots[idx] as (typeof serpShots)[number]} onDone={finish} /></SameHeight>}
       {gallery.id === "gmb" && <SameHeight key={key}><MapsPageReplay shot={shots[idx] as (typeof mapsShots)[number]} onDone={finish} /></SameHeight>}
+      {gallery.id === "claude" && <ClaudeReplay key={key} shot={shots[idx] as unknown as ClaudeShot} onDone={finish} instant={idx > 0} />}
       {gallery.id === "chatgpt" && <ChatGptReplay key={key} shot={shots[idx] as (typeof chatgptShots)[number]} onDone={finish} instant={idx > 0} />}
       
     </div>

@@ -69,6 +69,10 @@ export default function SearchVisual({ className }: { className?: string }) {
         };
         window.addEventListener("pointermove", onMove, { passive: true });
       }
+      // touch screens have no cursor to lean toward: the whole window sways slowly instead
+      if (!(fine && wide)) {
+        amb.to(".hp-pointer", { rotationY: 5, rotationX: -2.5, duration: 6.5, ease: "sine.inOut", yoyo: true, repeat: -1 }, 0);
+      }
       const io = new IntersectionObserver(([e]) => {
         if (tl.progress() < 1) return;
         if (e.isIntersecting && !document.hidden) amb.play();
