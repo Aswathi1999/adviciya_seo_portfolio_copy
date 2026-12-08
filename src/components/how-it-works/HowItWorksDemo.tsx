@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const HOLD_MS = 2200; // how long a finished result stays before the cursor moves on
+const HOLD_MS = 1000; // how long a finished result stays before the cursor moves on
 const IDLE_MS = 7000; // after a visitor interacts, auto-cycling waits this long
 
 /* ------------------------------------------------------------------ */
@@ -36,21 +36,21 @@ function Panel({ p, reduced, onPhase, onDone }: { p: DemoPlatform; reduced: bool
       show();
       const q = gsap.utils.selector(el);
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      const typeDur = p.keyword.length * 0.052 + 0.2;
-      const t1 = 0.55 + typeDur;
+      const typeDur = p.keyword.length * 0.03 + 0.15;
+      const t1 = 0.35 + typeDur;
 
       tl.call(() => onPhase("search"), [], 0);
       tl.from(".hw-bar", { opacity: 0, y: 16, duration: 0.7 }, 0.05);
-      tl.to(proxy, { n: p.keyword.length, duration: typeDur, ease: "none", onUpdate: show }, 0.55);
+      tl.to(proxy, { n: p.keyword.length, duration: typeDur, ease: "none", onUpdate: show }, 0.35);
       // search icon animates, then a scan line sweeps the bar while the engine "searches"
       tl.fromTo(".hw-icon", { scale: 1, rotate: 0 }, { scale: 1.4, rotate: -16, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.inOut", immediateRender: false }, t1);
       tl.fromTo(".hw-scanbar", { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.75, ease: "power2.inOut", immediateRender: false }, t1 + 0.1);
       tl.to(".hw-scanbar", { opacity: 0, duration: 0.3 }, t1 + 0.9);
       // results resolve
-      tl.call(() => onPhase("results"), [], t1 + 0.8);
-      tl.from(q(".hw-row"), { opacity: 0, y: 20, duration: 0.8, stagger: 0.15 }, t1 + 0.8);
-      tl.fromTo(".hw-hot", { backgroundColor: "rgba(230,57,63,0)", borderColor: "rgba(230,57,63,0)" }, { backgroundColor: "rgba(230,57,63,0.1)", borderColor: "rgba(230,57,63,0.5)", duration: 0.8, ease: "power2.out", immediateRender: false }, t1 + 1.7);
-      tl.call(onDone, [], t1 + 2.1);
+      tl.call(() => onPhase("results"), [], t1 + 0.5);
+      tl.from(q(".hw-row"), { opacity: 0, y: 20, duration: 0.5, stagger: 0.1 }, t1 + 0.5);
+      tl.fromTo(".hw-hot", { backgroundColor: "rgba(230,57,63,0)", borderColor: "rgba(230,57,63,0)" }, { backgroundColor: "rgba(230,57,63,0.1)", borderColor: "rgba(230,57,63,0.5)", duration: 0.5, ease: "power2.out", immediateRender: false }, t1 + 1.0);
+      tl.call(onDone, [], t1 + 1.3);
     }, el);
     return () => ctx.revert();
   }, [p, reduced, onPhase, onDone]);
@@ -80,12 +80,21 @@ function Panel({ p, reduced, onPhase, onDone }: { p: DemoPlatform; reduced: bool
           {p.rows.map((r) => (
             <li key={r.site} className={cn("hw-row rounded-xl border border-transparent px-4 py-2.5 sm:py-3 max-sm:[&:nth-child(3)]:hidden", r.hot && "hw-hot")}>
               <p className="flex items-center gap-2 text-[0.8rem] text-mute sm:text-[0.68rem]">
-                <i className="block size-4 rounded-full bg-white/25 sm:size-3.5" />
+                {r.logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={r.logo} alt="" draggable={false} className="block size-4 rounded-full object-cover sm:size-3.5" />
+                ) : (
+                  <i className="block size-4 rounded-full bg-white/25 sm:size-3.5" />
+                )}
                 <span className="truncate">{r.site}</span>
                 <span className="hidden text-white/30 sm:inline">&rsaquo; {r.crumb}</span>
               </p>
               <p className="mt-1.5 text-[1.08rem] font-semibold leading-snug text-white sm:mt-1 sm:text-[0.92rem]">{r.title}</p>
-              <span className="mt-2 block h-1.5 w-10/12 rounded-full bg-white/10" />
+              {r.snip ? (
+                <p className="mt-1.5 text-[0.82rem] leading-relaxed text-mute sm:mt-1 sm:text-[0.72rem]">{r.snip}</p>
+              ) : (
+                <span className="mt-2 block h-1.5 w-10/12 rounded-full bg-white/10" />
+              )}
             </li>
           ))}
         </ul>
@@ -153,7 +162,7 @@ export function HowItWorksDemo({ onPhase }: { onPhase: (p: Phase) => void }) {
     cursorTl.current = tl;
     tl.set(cur, { x: tx + 130, y: ty + 16, opacity: 0 })
       .to(cur, { opacity: 1, duration: 0.18 })
-      .to(cur, { x: tx, y: ty, duration: 0.65, ease: "power3.inOut" })
+      .to(cur, { x: tx, y: ty, duration: 0.4, ease: "power3.inOut" })
       .to(cur, { scale: 0.85, duration: 0.1 })
       .call(() => go(next))
       .fromTo(ripple.current, { scale: 0.4, opacity: 0.9 }, { scale: 2.4, opacity: 0, duration: 0.6, ease: "power2.out" }, "<")

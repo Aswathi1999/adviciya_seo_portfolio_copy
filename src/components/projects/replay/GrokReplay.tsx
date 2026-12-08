@@ -1,4 +1,5 @@
 "use client";
+import { useCompact } from "@/hooks/useCompact";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Geist } from "next/font/google";
@@ -118,7 +119,8 @@ export function GrokReplay({ shot, onDone, instant = false }: { shot: GrokShotX;
   const reduced = useReducedMotion();
   const { W, H, z, L, bubbleTop, boxTop, sliver, strip, caret, sliverText, noBtn, thinkFs = 15, dotDx = 0, dotDy = 0 } = shot.p;
   /** capture pixels -> container-width units */
-  const FH = `calc(100vh - 215px)`;
+  const compact = useCompact();
+  const FH = compact ? `min(max(18rem, calc(100dvh - 215px)), ${((H / W) * 100).toFixed(3)}cqw)` : `max(20rem, calc(100vh - 215px))`;
   const A = (px: number) => `calc(var(--fh) - ${((H - px) / W * 100).toFixed(3)}cqw)`;
   const c = (px: number) => `${((px / W) * 100).toFixed(3)}cqw`;
   /** a 100%-Grok pixel at this capture's zoom */
@@ -316,7 +318,7 @@ export function GrokReplay({ shot, onDone, instant = false }: { shot: GrokShotX;
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
       className="relative mx-auto w-full max-w-[56rem] overflow-hidden rounded-2xl shadow-[0_40px_100px_-24px_rgba(0,0,0,0.9)]"
-      style={{ background: BG, color: INK, containerType: "inline-size", height: FH, ["--fh" as string]: FH, fontFamily: `${geist.style.fontFamily}, system-ui, sans-serif` }}
+      style={{ background: BG, color: INK, containerType: "inline-size", ...(compact ? { aspectRatio: `${W} / ${H}`, maxHeight: "max(18rem, calc(100dvh - 215px))" } : { height: FH }), ["--fh" as string]: FH, fontFamily: `${geist.style.fontFamily}, system-ui, sans-serif` }}
     >
       <div className="absolute inset-0" style={{ fontSize: fs(16), lineHeight: s(24) }}>
       <style>{`.grok-mark{background:linear-gradient(rgba(230,57,63,.17),rgba(230,57,63,.17)) no-repeat left center/100% 100%;animation:mark-in .8s cubic-bezier(.16,1,.3,1) both;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 1px;margin:0 -1px}`}</style>

@@ -1,4 +1,5 @@
 "use client";
+import { useCompact } from "@/hooks/useCompact";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Inconsolata, Inter, Source_Serif_4 } from "next/font/google";
@@ -184,7 +185,8 @@ export function ClaudeReplay({ shot, onDone, instant = false }: { shot: ClaudeSh
       })
     : null;
 
-  const FH = `calc(100vh - 215px)`;
+  const compact = useCompact();
+  const FH = compact ? `min(max(18rem, calc(100dvh - 215px)), ${u(H)})` : `max(20rem, calc(100vh - 215px))`;
   /** while typing, a prompt box the capture shows cut off at the bottom edge is lifted fully into view (it drops back once sent) */
   const overflow = cp.top + cp.h * zoom - H;
   const lift = !sent && cp.keep && overflow > -24 ? overflow + 28 : 0;

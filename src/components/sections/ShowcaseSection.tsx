@@ -30,7 +30,7 @@ export function ShowcaseSection() {
       <div className="wrap">
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
           {/* left: the idea */}
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <motion.p
               initial={{ opacity: 0, x: -14 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -43,7 +43,7 @@ export function ShowcaseSection() {
               <span>/ How it works</span>
             </motion.p>
 
-            <h2 id="showcase-title" className="display mt-6 text-[clamp(2.4rem,4.4vw,4.25rem)]">
+            <h2 id="showcase-title" className="display mt-6 text-[clamp(2.05rem,4.4vw,4.25rem)]">
               <RevealText lines={["YOUR SEARCH.", "YOUR VISIBILITY.", <span key="w" className="text-signal">OUR WORK.</span>]} />
             </h2>
 
@@ -79,7 +79,7 @@ export function ShowcaseSection() {
           </div>
 
           {/* right: the demonstration */}
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <HowItWorksDemo onPhase={setPhase} />
           </div>
         </div>

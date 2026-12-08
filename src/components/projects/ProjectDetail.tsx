@@ -201,6 +201,13 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
     };
   }, []);
 
+  // keep the active tab in view when the tab strip scrolls (phones)
+  const activeTabId = tab?.id;
+  useEffect(() => {
+    if (!activeTabId) return;
+    document.getElementById(`result-tab-${activeTabId}`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }, [activeTabId]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") return lightbox ? setLightbox(false) : onClose();
@@ -243,7 +250,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_0%,rgba(230,57,63,0.13),transparent_70%)]" />
 
       {/* header */}
-      <header className={cn("relative z-10 flex justify-between gap-4 border-b border-white/10 px-4 sm:px-8", compact ? "items-center py-2" : "items-start py-4 sm:py-5")}>
+      <header className={cn("relative z-10 flex justify-between gap-4 border-b border-white/10 px-4 sm:px-8", compact ? "items-center py-2 pt-[max(0.5rem,env(safe-area-inset-top))]" : "items-start py-4 pt-[max(1rem,env(safe-area-inset-top))] sm:py-5 sm:pt-5")}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={project.id}
@@ -276,7 +283,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
       {/* result selection: only when this project has more than one result */}
       {tabs.length > 0 && (
         <div className="relative z-10 border-b border-white/10 px-4 sm:px-8">
-          <div role="tablist" aria-label="Search results" className="-mb-px flex gap-1 overflow-x-auto">
+          <div role="tablist" aria-label="Search results" className="-mb-px flex gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {tabs.map((t, i) => {
               const on = t.id === (tab?.id ?? tabs[0].id);
               return (
@@ -347,7 +354,7 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
       </div>
 
       {/* controls */}
-      <footer className={cn("relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-void/80 px-4 backdrop-blur-md sm:px-8", compact ? "py-1.5 [&_button]:!min-h-9" : "py-3")}>
+      <footer className={cn("relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-void/80 px-4 backdrop-blur-md sm:px-8", compact ? "py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] [&_button]:!min-h-9" : "py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]")}>
         <div className="flex gap-2">
           <ControlButton onClick={() => go(-1)} disabled={!has} label={`Previous project: ${prev.name}`}>
             <ArrowLeft className="size-4" />

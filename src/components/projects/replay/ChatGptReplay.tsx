@@ -1,4 +1,5 @@
 "use client";
+import { useCompact } from "@/hooks/useCompact";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Open_Sans } from "next/font/google";
@@ -475,7 +476,8 @@ export function ChatGptReplay({ shot, onDone, instant = false }: { shot: ChatGpt
     : null;
 
   /** the frame is the capture's height, but never taller than what fits on screen; the page scrolls inside it */
-  const FH = `calc(100vh - 215px)`;
+  const compact = useCompact();
+  const FH = compact ? `min(max(18rem, calc(100dvh - 215px)), ${u(H)})` : `max(20rem, calc(100vh - 215px))`;
   const A = (px: number) => `calc(var(--fh) - ${u(H - px)})`;
   const btnD = z(36);
   const composerVisible = cp.keep || !sent;

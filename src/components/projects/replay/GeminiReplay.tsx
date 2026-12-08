@@ -1,4 +1,5 @@
 "use client";
+import { useCompact } from "@/hooks/useCompact";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowUp, ChevronDown, Mic, Plus } from "lucide-react";
@@ -105,7 +106,8 @@ export function GeminiReplay({ shot, onDone, instant = false }: { shot: ChatShot
   const { u, X, fs } = m;
   const footer = L.promptY === undefined;
   /** the frame is the capture's height, but never taller than what fits on screen; the page scrolls inside it */
-  const FH = (h: number) => `calc(100vh - 215px)`;
+  const compact = useCompact();
+  const FH = (h: number) => (compact ? (footer ? X(h) : `min(max(18rem, calc(100dvh - 215px)), ${X(h)})`) : `max(20rem, calc(100vh - 215px))`);
   const { typed, done: typedDone } = useTypingAnimation(shot.query, { instant: !!reduced, startDelay: 700 });
   const [phase, setPhase] = useState<Phase>(reduced ? "done" : "typing");
   const [shown, setShown] = useState(0);
@@ -302,12 +304,12 @@ export function GeminiReplay({ shot, onDone, instant = false }: { shot: ChatShot
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
       className={"gem-replay relative mx-auto w-full max-w-[56rem] overflow-hidden rounded-2xl shadow-[0_40px_100px_-24px_rgba(0,0,0,0.9)]" + (footer ? " flex flex-col" : "")}
-      style={{ height: footer ? FH(L.H) : undefined, ["--bls" as string]: L.boldLs ? L.boldLs + "em" : undefined, background: "#fafafa", color: INK, containerType: "inline-size", fontFamily: "var(--font-google-sans), 'Google Sans', Roboto, Arial, sans-serif" }}
+      style={{ height: footer && !compact ? FH(L.H) : undefined, ["--bls" as string]: L.boldLs ? L.boldLs + "em" : undefined, background: "#fafafa", color: INK, containerType: "inline-size", fontFamily: "var(--font-google-sans), 'Google Sans', Roboto, Arial, sans-serif" }}
     >
       {/* the red border around a Tora mention must not move the words: the capture's line breaks stay as they are */}
       <style>{".gem-replay strong{letter-spacing:var(--bls,0)}.gem-replay .tora-mark{padding:0 .04em;margin:0 calc(-.04em - 2px);border-radius:5px}"}</style>
       {/* the page, cropped to the capture's frame */}
-      <div ref={frameRef} className={"relative overflow-hidden" + (footer ? " min-h-0 flex-1" : "")} style={{ height: footer ? undefined : FH(L.H), ["--fh" as string]: FH(L.H) }}>
+      <div ref={frameRef} className={"relative overflow-hidden" + (footer && !compact ? " min-h-0 flex-1" : "")} style={{ height: footer && !compact ? undefined : FH(L.H), ["--fh" as string]: FH(L.H) }}>
         <div ref={contentRef} style={{ padding: `${X(L.top + 1.5 * L.z)} ${X(L.W - L.right)} 0 ${X(L.left)}`, fontSize: fs(11.2), lineHeight: u(L.lh ?? 15.4) }}>
           {!sent && (
             <p className="text-center" style={{ paddingTop: u(150), fontSize: fs(26), color: "#5f6368", marginLeft: u(-60), marginRight: u(-60) }}>
