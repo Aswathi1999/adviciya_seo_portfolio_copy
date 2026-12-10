@@ -64,6 +64,7 @@
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.56.2",
     "react-intersection-observer": "^10.0.2",
+    "react-is": "^19.3.1",
     "react-parallax-tilt": "^1.7.319",
     "react-resizable-panels": "^3.0.1",
     "recharts": "^3.6.0",
