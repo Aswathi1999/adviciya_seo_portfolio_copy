@@ -1,0 +1,5 @@
+(globalThis["TURBOPACK_CHUNK_LISTS"] || (globalThis["TURBOPACK_CHUNK_LISTS"] = [])).push({
+    script: typeof document === "object" ? document.currentScript : undefined,
+    chunks: ["static/chunks/[root-of-the-server]__0r-lfs7tyi_z_._.css","static/chunks/node_modules_1yhawn0s-956t._.js","static/chunks/src_components_animations_1eoyyd7xx00_p._.js","static/chunks/src_data_0a21x8-qyqcj0._.js","static/chunks/src_components_sections_1ysvr9rtd8iks._.js","static/chunks/src_components_projects_0zvbk8m98mf3x._.js","static/chunks/src_components_seo-science_0ukw3fjo7hk81._.js","static/chunks/src_components_1ezcowai2_u2p._.js","static/chunks/src_1qkbml_-d67xt._.js","static/chunks/[next]_internal_font_google_1agqky4_cojyn._.js","static/chunks/node_modules_framer-motion_dist_es_1pk50eqgmmtda._.js","static/chunks/node_modules_motion-dom_dist_es_00tw-pi8scb3g._.js","static/chunks/node_modules_next_dist_0f1cstseq7te3._.js","static/chunks/node_modules_1prx17p1no8qb._.js","static/chunks/[next]_internal_font_google_0nbrqd1nsvrpj._.css"],
+    source: "entry"
+});
