@@ -1,4 +1,5 @@
 "use client";
+import { RankGraphic } from "@/components/projects/RankGraphic";
 import { SectionLine } from "@/components/animations/SectionLine";
 import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -9,6 +10,7 @@ import { AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { projects as allProjects, type Project } from "@/data/projects";
 import { ShowcaseCard } from "@/components/projects/showcase/ShowcaseCard";
+import { Magnetic } from "@/components/animations/Magnetic";
 import { ProjectDetail } from "@/components/projects/ProjectDetail";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -63,24 +65,26 @@ export function ProjectsSection() {
         .to(".hd-word", { yPercent: 0, duration: 1.15, stagger: 0.09 }, 0.1)
         .to(".hd-support", { y: 0, opacity: 1, duration: 1 }, 0.6);
 
-      // cards: arrive from their own side, tilted, behind a mask that opens as they settle
-      gsap.utils.toArray<HTMLElement>(".pj-card").forEach((card) => {
-        const left = card.dataset.side === "l";
-        const dx = wide ? 72 : 36;
-        const move = card.querySelector(".pj-move");
-        const frame = card.querySelector(".pj-frame");
-        const roll = card.querySelector(".pj-roll");
-        const img = card.querySelector(".pj-img");
-        gsap.set(move, { x: left ? dx : -dx, rotation: left ? -2.86 : 2.86, transformOrigin: "50% 60%" });
-        gsap.set(frame, { clipPath: "inset(15% round 22px)" });
+      // case studies: the preview opens from a mask while the page scrolls, its image settles from a zoom,
+      // the oversized name's letters rise in, and name and number drift against the scroll
+      gsap.utils.toArray<HTMLElement>(".cs-case").forEach((c, ci) => {
+        const frame = c.querySelector(".cs-frame");
+        const img = c.querySelector(".cs-img");
+        const num = c.querySelector(".cs-num");
+        const roll = c.querySelector(".cs-roll");
+        const left = c.dataset.side === "l";
+        gsap.set(frame, { clipPath: left ? "inset(12% 34% 12% 0%)" : "inset(12% 0% 12% 34%)" });
+        gsap.set(img, { scale: 1.35 });
         gsap.set(roll, { yPercent: 110 });
-        gsap
-          .timeline({ defaults: { ease: "expo.out" }, scrollTrigger: { trigger: card, start: "top 88%", once: true } })
-          .to(move, { x: 0, rotation: 0, duration: 1.5 }, 0)
-          .to(frame, { clipPath: "inset(0% round 22px)", duration: 1.5 }, 0)
-          .to(roll, { yPercent: 0, duration: 0.8 }, 0.3);
-        // the preview drifts inside its frame while the card crosses the viewport
-        if (img) gsap.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: "none", scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: 0.6 } });
+        gsap.set(num, { opacity: 0, y: 40 });
+        gsap.timeline({ scrollTrigger: { trigger: c, start: "top 85%", end: "top 25%", scrub: 0.8 } })
+          .to(frame, { clipPath: "inset(0% 0% 0% 0%)", ease: "none" }, 0)
+          .to(img, { scale: 1, ease: "none" }, 0);
+        gsap.timeline({ defaults: { ease: "expo.out" }, scrollTrigger: { trigger: c, start: "top 70%", once: true } })
+          .to(roll, { yPercent: 0, duration: 0.9 }, 0.3)
+          .to(num, { opacity: 1, y: 0, duration: 1.1 }, 0.25);
+        gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "bottom top", scrub: 0.6 } });
+        void ci;
       });
 
       gsap.set(".hd-end", { y: 28, opacity: 0 });
@@ -116,40 +120,63 @@ export function ProjectsSection() {
   const openP = (p: Project) => open(projects.indexOf(p));
 
   return (
-    <section ref={root} id="work" aria-labelledby="work-title" className="relative isolate overflow-hidden bg-white pb-28 pt-28 text-void md:pb-40 md:pt-40">
+    <section ref={root} id="work" aria-labelledby="work-title" className="relative isolate overflow-hidden bg-white pb-16 pt-14 text-void md:pb-24 md:pt-16">
       <AmbientBackdrop tone="light" seed={0} />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[linear-gradient(180deg,#fff_0%,#fdf4f4_45%,#fff_100%)]">
+        <span className="wk-glow wk-glow-a -left-[10%] top-[8%] h-[34rem] w-[34rem] bg-[radial-gradient(circle,rgba(230,57,63,0.22),transparent_68%)]" />
+        <span className="wk-glow wk-glow-b -right-[12%] top-[42%] h-[40rem] w-[40rem] bg-[radial-gradient(circle,rgba(230,57,63,0.16),transparent_68%)]" />
+        <span className="wk-glow wk-glow-a bottom-[2%] left-[28%] h-[28rem] w-[28rem] bg-[radial-gradient(circle,rgba(160,160,160,0.22),transparent_68%)]" />
+        <span className="wk-sweep" />
+        <span className="wk-dot" style={{ left: "6%", top: "88%", animationDelay: "0s" }} />
+        <span className="wk-dot sq" style={{ left: "14%", top: "95%", animationDelay: "3s" }} />
+        <span className="wk-dot" style={{ left: "24%", top: "92%", animationDelay: "6s" }} />
+        <span className="wk-dot sq" style={{ left: "38%", top: "98%", animationDelay: "1.5s" }} />
+        <span className="wk-dot" style={{ left: "52%", top: "90%", animationDelay: "8s" }} />
+        <span className="wk-dot" style={{ left: "63%", top: "96%", animationDelay: "4.5s" }} />
+        <span className="wk-dot sq" style={{ left: "74%", top: "93%", animationDelay: "2s" }} />
+        <span className="wk-dot" style={{ left: "84%", top: "99%", animationDelay: "7s" }} />
+        <span className="wk-dot sq" style={{ left: "93%", top: "91%", animationDelay: "5s" }} />
+        <span className="wk-dot" style={{ left: "46%", top: "94%", animationDelay: "10s" }} />
+      </div>
       <SectionLine tone="light" />
       <div className="wrap">
-        <div className="hd-wrap max-w-[60rem]">
+        <div className="hd-wrap lg:flex lg:items-end lg:justify-between lg:gap-10">
+        <div className="max-w-[60rem]">
           <p className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.18em] text-black/55">
             <span aria-hidden className="hd-line h-px w-12 origin-left bg-signal" />
             <span>Our work</span>
           </p>
-          <h2 id="work-title" className="display mt-7 text-[clamp(2.8rem,7.4vw,7rem)] leading-[0.92] text-void">
+          <h2 id="work-title" className="display mt-5 text-[clamp(2.6rem,5.6vw,5.5rem)] leading-[0.92] text-void">
             <Words lines={[{ words: ["SEO", "THAT", "GETS"] }, { words: ["BRANDS", <span key="n" className="text-signal">NOTICED.</span>] }]} />
           </h2>
-          <p className="hd-support mt-8 max-w-[34rem] text-lg leading-relaxed text-black/60">
+          <p className="hd-support mt-5 max-w-[34rem] text-lg leading-relaxed text-black/60">
             Explore the projects where strategy, search visibility, and meaningful digital growth come together.
           </p>
         </div>
 
-        <ul className="mt-16 grid gap-x-8 gap-y-16 sm:mt-20 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-20 lg:pb-24" aria-label={`All ${projects.length} projects`}>
+        {/* right of the heading: a ranking climb, drawn as the section enters */}
+        <RankGraphic className="mt-12 hidden w-full max-w-[21rem] shrink-0 lg:mt-0 lg:block" />
+        </div>
+
+        <div className="relative isolate">
+        <ul className="mt-10 flex flex-col gap-y-24 sm:mt-12 md:gap-y-28" aria-label={`All ${projects.length} projects`}>
           {projects.map((p, i) => (
             <ShowcaseCard key={p.id} project={p} index={i} onOpen={openP} />
           ))}
         </ul>
+        </div>
 
-        <div className="hd-end mt-20 flex flex-col items-start gap-6 border-t border-black/10 pt-10 sm:flex-row sm:items-center sm:justify-between md:mt-28">
+        <div className="hd-end mt-20 flex flex-col items-start gap-6 border-t border-black/10 pt-10 sm:flex-row sm:items-center sm:justify-between md:mt-16">
           <p className="max-w-md text-lg leading-relaxed text-black/65">
             <span className="font-semibold text-void">{projects.length} projects in this selection.</span> Open any of them to see the work behind it.
           </p>
-          <a
+          <Magnetic><a
             href="#contact"
             className="group inline-flex min-h-12 items-center gap-3 rounded-full bg-signal px-7 text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-white transition-colors duration-500 hover:bg-void focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-signal"
           >
             Start your project
             <ArrowRight aria-hidden className="size-4 transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-x-1" />
-          </a>
+          </a></Magnetic>
         </div>
       </div>
 

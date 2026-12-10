@@ -1,4 +1,5 @@
 "use client";
+import { SectionLine } from "@/components/animations/SectionLine";
 import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -22,10 +23,10 @@ export function ShowcaseSection() {
   const active = PHASES.findIndex((p) => p.id === phase);
 
   return (
-    <section id="showcase" aria-labelledby="showcase-title" className="relative isolate overflow-hidden bg-deep py-28 md:py-40">
+    <section id="showcase" aria-labelledby="showcase-title" className="relative isolate overflow-hidden bg-deep pb-16 pt-28 md:pb-24 md:pt-40">
+      <SectionLine />
       <AmbientBackdrop seed={1} ring />
       {/* a quiet working surface: a fine grid and a soft light, with none of the hero's red illumination */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(75%_60%_at_65%_40%,#000,transparent)]" />
 
       <div className="wrap">
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
@@ -49,7 +50,7 @@ export function ShowcaseSection() {
 
             <ScrollReveal delay={0.25}>
               <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-mute">
-                Discover how we showcase real SEO results across multiple search platforms, making every project&rsquo;s search visibility easy to explore.
+                Discover how we showcase real SEO, AEO and GEO results, from Google rankings to the answers AI engines like Claude give, making every project&rsquo;s search visibility easy to explore.
               </p>
             </ScrollReveal>
 
@@ -80,12 +81,19 @@ export function ShowcaseSection() {
 
           {/* right: the demonstration */}
           <div className="min-w-0 lg:col-span-7">
-            <HowItWorksDemo onPhase={setPhase} />
+            <motion.div
+              initial={{ opacity: 0, scale: 1.03, clipPath: "inset(6% 4% 6% 4% round 20px)" }}
+              whileInView={{ opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0% round 0px)" }}
+              viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+              transition={{ duration: 0.6, ease: EASE }}
+            >
+              <HowItWorksDemo onPhase={setPhase} />
+            </motion.div>
           </div>
         </div>
 
         {/* the visitor's journey */}
-        <div className="mt-24 md:mt-32">
+        <div className="mt-16 md:mt-20">
           <Journey />
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Arimo } from "next/font/google";
+import { Arimo, Google_Sans } from "next/font/google";
 import { motion, useReducedMotion } from "framer-motion";
 import { type Rect, type SerpPageShot, type SerpPaaBlock, type SerpRelBlock, type SerpResultBlock } from "@/data/replay-serp";
 
@@ -58,8 +58,8 @@ import { HlBox } from "./shared";
 const arimo = Arimo({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
 
 /** Result titles are set in Google Sans on every page except the first capture. */
-/** Google Sans is not in next/font's list, so the root layout loads it with a stylesheet link. */
-const GSANS = "'Google Sans'";
+const gsans = Google_Sans({ subsets: ["latin"], weight: ["400"], display: "swap" });
+const gsansMed = Google_Sans({ subsets: ["latin"], weight: ["500"], display: "swap" });
 
 const INK = "#16171a";
 const BODY = "#6c6c6c";
@@ -127,11 +127,11 @@ function Result({ c, s, b }: { c: Ctx; s: SerpPageShotX; b: SerpResultBlockX }) 
   return (
     <>
       <Img c={c} src={b.fav} rect={b.favRect ?? [s.left - 1, b.top - 1, s.favSize + 2, s.favSize + 2]} />
-      <Txt c={c} x={tx} base={b.top + t.site + (b.siteDy ?? 0)} fs={t.siteFs} color={c.th.site} family={t.siteSans ? `${GSANS}, Arial, sans-serif` : undefined}>{b.site}</Txt>
+      <Txt c={c} x={tx} base={b.top + t.site + (b.siteDy ?? 0)} fs={t.siteFs} color={c.th.site} family={t.siteSans ? `${gsans.style.fontFamily}, Arial, sans-serif` : undefined}>{b.site}</Txt>
       <Txt c={c} x={tx} base={b.top + t.url + (b.urlDy ?? 0)} fs={t.urlFs} color={c.th.url}>{b.url}</Txt>
       <Img c={c} src={`${s.logo.src.replace("logo", "dots")}`} rect={[b.dotsX, b.top + (b.dotsDy ?? t.dotsDy), ...(s.dots ?? (small ? [5, 16] : [6, 17]))] as Rect} />
       {b.title.map((ln, i) => (
-        <Txt key={i} c={c} x={s.left + 0.2} base={b.top + t.title + i * (b.titlePitch ?? 0)} fs={t.titleFs} color={b.visited ? c.th.visited : c.th.title} family={t.titleSans ? `${GSANS}, Arial, sans-serif` : undefined}>{t.titleSans ? arabicRuns(ln) : ln}</Txt>
+        <Txt key={i} c={c} x={s.left + 0.2} base={b.top + t.title + i * (b.titlePitch ?? 0)} fs={t.titleFs} color={b.visited ? c.th.visited : c.th.title} family={t.titleSans ? `${gsans.style.fontFamily}, Arial, sans-serif` : undefined}>{t.titleSans ? arabicRuns(ln) : ln}</Txt>
       ))}
       {b.snip.map((ln, i) => (
         <Txt key={i} c={c} x={s.left} base={snipBase(i)} fs={t.snipFs} color={c.th.body}><Fmt c={c} src={ln} inline={b.inline} /></Txt>
@@ -155,7 +155,7 @@ function Free({ c, b }: { c: Ctx; b: SerpFreeBlock }) {
     <>
       {b.items.map((it, i) => {
         if (it.t === "text") {
-          const fam = it.fam === "gs" ? GSANS : it.fam === "gsm" ? GSANS : undefined;
+          const fam = it.fam === "gs" ? gsans.style.fontFamily : it.fam === "gsm" ? gsansMed.style.fontFamily : undefined;
           const col = it.color ?? c.th.ink;
           return (
             <div key={i} style={{ position: "absolute", left: c.u(it.x), top: c.u(it.base - BASE * it.fs), fontSize: c.u(it.fs), lineHeight: 1, whiteSpace: "pre", color: col, fontWeight: it.w ?? 400, opacity: it.op, fontFamily: fam ? `${fam}, Arial, sans-serif` : undefined }}>

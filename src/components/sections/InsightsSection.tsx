@@ -66,13 +66,12 @@ export function InsightsSection() {
   }, []);
 
   return (
-    <section id="insights" aria-labelledby="insights-title" className="relative isolate overflow-hidden bg-void py-28 md:py-40">
-      <AmbientBackdrop seed={3} grid />
+    <section id="insights" aria-labelledby="insights-title" className="relative isolate overflow-hidden bg-void py-16 md:py-24">
+      <AmbientBackdrop seed={3} />
       <SectionLine />
       {/* hand-over from the project gallery: a red rule wipes across the section's top edge */}
       <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-white/10"><span className="sh-rule absolute inset-0 origin-left bg-signal" /></div>
       <div aria-hidden className="sh-glow pointer-events-none absolute -left-40 top-24 size-[44rem] rounded-full bg-[radial-gradient(closest-side,rgba(230,57,63,0.1),transparent)]" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:72px_72px] [mask-image:radial-gradient(60%_50%_at_50%_30%,#000,transparent)]" />
 
       <div className="wrap relative">
         <div ref={head} className="grid gap-10 lg:grid-cols-12 lg:items-end">
@@ -95,7 +94,7 @@ export function InsightsSection() {
           </p>
         </div>
 
-        <div className="mt-20 md:mt-28">
+        <div className="mt-12 md:mt-16">
           {mode !== "narrow" && <div className={mode === "both" ? "hidden lg:block" : undefined}><ProcessExplorer /></div>}
           {mode !== "wide" && <div className={mode === "both" ? "lg:hidden" : undefined}><ProcessStack /></div>}
         </div>

@@ -9,6 +9,7 @@ import { SearchResultViewer } from "./SearchResultViewer";
 import { AiChatAnimation } from "./AiChatAnimation";
 import { GoogleSerpAnimation } from "./GoogleSerpAnimation";
 import { EngineShowcase } from "./EngineShowcase";
+import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { EASE } from "@/lib/animations";
 import { cn } from "@/lib/cn";
 
@@ -245,9 +246,11 @@ export function ProjectDetail({ projects, index, onClose, onNavigate }: Props) {
       animate={{ clipPath: "circle(150% at 50% 100%)" }}
       exit={{ opacity: 0, transition: { duration: 0.4, ease: EASE } }}
       transition={{ duration: 0.9, ease: EASE }}
-      className="fixed inset-0 z-[100] flex flex-col bg-void text-white outline-none"
+      className="fixed inset-0 z-[100] isolate flex flex-col overflow-hidden bg-void text-white outline-none"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_0%,rgba(230,57,63,0.13),transparent_70%)]" />
+      {/* drifting glows, a faint grid with a scan line, a turning radar ring and rising sparks, all behind the content */}
+      <AmbientBackdrop seed={3} ring />
 
       {/* header */}
       <header className={cn("relative z-10 flex justify-between gap-4 border-b border-white/10 px-4 sm:px-8", compact ? "items-center py-2 pt-[max(0.5rem,env(safe-area-inset-top))]" : "items-start py-4 pt-[max(1rem,env(safe-area-inset-top))] sm:py-5 sm:pt-5")}>

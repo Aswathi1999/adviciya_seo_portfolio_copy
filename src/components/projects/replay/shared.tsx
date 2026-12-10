@@ -52,6 +52,7 @@ export function HlBox({ on, delay = 0.2, radius = 12, tint = false }: { on: bool
       )}
       <motion.span
         aria-hidden
+        data-hl=""
         className="pointer-events-none absolute inset-0"
         style={{ borderRadius: radius, background: "rgba(230,57,63,0.13)" }}
         initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0 }}
@@ -115,8 +116,28 @@ export function useFrameScroll(
     if (!f || !c || mode === "none") return;
     if (mode === "top") {
       const t = window.setTimeout(() => {
+        // settle on the highlighted result: back to the top of the page if it is already in view, otherwise
+        // just far enough down that the whole highlighted block clears the frame (and the prompt box under it)
+        const fr = f.getBoundingClientRect();
+        const cur = new DOMMatrixReadOnly(getComputedStyle(c).transform).m42;
+        const visible = f.clientHeight - fr.width * reserveFrac;
+        const pad = fr.width * 0.02 + 8;
+        let hl: HTMLElement | null = null;
+        let best = 0;
+        c.querySelectorAll<HTMLElement>("[data-hl]").forEach((m) => {
+          const par = m.parentElement;
+          const h = par ? par.getBoundingClientRect().height : 0;
+          if (par && h > best) { best = h; hl = par; }
+        });
+        let off = 0;
+        if (hl) {
+          const r = (hl as HTMLElement).getBoundingClientRect();
+          const top = r.top - fr.top - cur;
+          const bottom = top + r.height;
+          if (bottom > visible - pad) off = Math.max(0, Math.min(bottom - visible + pad, top - pad));
+        }
         c.style.transition = "transform 1100ms cubic-bezier(.22,1,.36,1)";
-        c.style.transform = "translateY(0px)";
+        c.style.transform = `translateY(${-off}px)`;
       }, 1300);
       return () => window.clearTimeout(t);
     }

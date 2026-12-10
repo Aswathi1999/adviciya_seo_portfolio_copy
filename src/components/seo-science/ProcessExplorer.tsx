@@ -28,7 +28,6 @@ export function ProcessExplorer() {
   const dir = useRef(1);
   const pin = useRef<ScrollTrigger | null>(null);
   const cur = useRef(0);
-
   const [motionOk, setMotionOk] = useState(false);
   useEffect(() => { setReady(true); setMotionOk(!reduced()); }, []);
 
@@ -185,7 +184,6 @@ export function ProcessExplorer() {
         {/* the diagram */}
         <div className="col-span-8">
           <div ref={frame} className="relative aspect-[16/10] overflow-hidden bg-deep shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
-            <div aria-hidden className="sc-grid absolute -inset-x-10 -inset-y-6 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:44px_44px]" />
             <motion.div
               aria-hidden
               className="absolute inset-0"

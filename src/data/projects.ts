@@ -211,7 +211,7 @@ const allProjects: Project[] = [
     category: "Premium / Luxury",
     domain: "torabullion.com",
     url: "https://torabullion.com/",
-    description: "Premium brand positioning with answer-engine optimization and PPC campaigns.",
+    description: "Premium brand positioning with answer-engine optimization.",
     tags: ["SEO","AEO","Google Ads"],
     searchQuery: "tora bullion",
     screenshot: "/images/projects/tora-bullion-google-result.png",
@@ -269,7 +269,7 @@ const allProjects: Project[] = [
   {
     id: 7,
     slug: "sara",
-    cover: "/images/projects/sara-banner.webp",
+    cover: "/images/projects/sara-cover-v4.webp",
     name: "Sara",
     category: "Regional / Local",
     domain: "sara.sa",
@@ -311,7 +311,7 @@ const allProjects: Project[] = [
   {
     id: 10,
     slug: "vilvex-cables",
-    cover: "/images/projects/vilvex-cables-banner.webp",
+    cover: "/images/projects/vilvex-cables-cover-v5.webp",
     name: "Vilvex Cables",
     category: "Manufacturing",
     domain: "vilvex.com",
@@ -350,7 +350,7 @@ const allProjects: Project[] = [
   {
     id: 13,
     slug: "adviciya",
-    cover: "/images/projects/adviciya-cover-v2.webp",
+    cover: "/images/projects/adviciya-cover-v6.webp",
     name: "Adviciya",
     category: "Digital Agency",
     domain: "adviciya.com",

@@ -57,6 +57,15 @@ function Panel({ p, reduced, onPhase, onDone }: { p: DemoPlatform; reduced: bool
 
   return (
     <div ref={root} className="px-4 pb-5 pt-4 sm:px-6">
+      <PanelMarkup p={p} />
+    </div>
+  );
+}
+
+/** the platform page's markup, shared by the live panel and by the invisible sizers that hold the panel at its tallest height */
+function PanelMarkup({ p }: { p: DemoPlatform }) {
+  return (
+    <>
       {/* search bar */}
       <div className="hw-bar relative overflow-hidden rounded-full border border-white/15 bg-void px-4 py-2.5 sm:px-5 sm:py-3">
         <div className="flex items-center gap-3">
@@ -100,7 +109,7 @@ function Panel({ p, reduced, onPhase, onDone }: { p: DemoPlatform; reduced: bool
         </ul>
 
       </div>
-    </div>
+    </>
   );
 }
 
@@ -255,9 +264,16 @@ export function HowItWorksDemo({ onPhase }: { onPhase: (p: Phase) => void }) {
 
           {/* the platform's page */}
           <div className="relative md:min-h-[22.5rem]" role="tabpanel">
+            {/* every platform laid out invisibly in the same cell: the panel keeps the tallest height, so nothing below it jumps on a tab change */}
+            <div aria-hidden className="pointer-events-none invisible grid">
+              {DEMO.map((d) => (
+                <div key={d.id} className="col-start-1 row-start-1 px-4 pb-5 pt-4 sm:px-6"><PanelMarkup p={d} /></div>
+              ))}
+            </div>
             <AnimatePresence mode="wait" initial>
               <motion.div
                 key={`${p.id}-${run}`}
+                className="absolute inset-x-0 top-0"
                 initial={reduced ? false : { clipPath: "inset(0 100% 0 0)" }}
                 animate={{ clipPath: "inset(0 0% 0 0)" }}
                 exit={{ opacity: 0, transition: { duration: 0.2 } }}

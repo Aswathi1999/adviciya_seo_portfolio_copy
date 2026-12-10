@@ -17,7 +17,7 @@ export const saraGrokShots: GrokShotX[] = [
     icons: { tamm: { src: `${DIR}/tamm-fav.png`, w: 19, h: 19 } },
     actions: { favs: `${DIR}/src-favs.png`, favsW: 41, favsH: 22, count: "43 sources", icons: `${DIR}/src-icons.png`, iconsW: 84, iconsH: 22, gap: 12 },
     chips: ["Explore Tamm API integration options", "Learn about Absher personal services"],
-    p: { W: 755, H: 902, z: 0.4167, L: 211.7, bubbleTop: 41.5, thinkFs: 16, boxTop: 870, noBtn: true, dotDx: -10.5, sliver: [305, 117, 8], sliverText: ["Tamm service provider in saudi arabia", -1.5] },
+    /* captured at a 42% browser zoom, so the text was tiny: the frame is re-fitted around the column (W 755 -> 444, L 211.7 -> 70, sliver x shifted with it), which shows the same page 1.7x larger */ p: { W: 444, H: 902, z: 0.4167, L: 70, bubbleTop: 41.5, thinkFs: 16, boxTop: 870, noBtn: true, dotDx: -10.5, sliver: [163.3, 117, 8], sliverText: ["Tamm service provider in saudi arabia", -1.5] },
     blocks: [
       { k: "p", nw: true, t: "**Tamm (تم)** is a digital platform developed by **Elm Company** (علم) in collaboration with the General\nDepartment of Traffic (الإدارة العامة للمرور) in Saudi Arabia. It enables businesses and organizations to\nhandle vehicle and traffic-related transactions electronically, without visiting traffic departments." },
       { k: "p", nw: true, t: "It is mainly used by companies that own or manage vehicle fleets, such as logistics, transportation, car\nrental, car trading, contracting firms, and other establishments with company-owned vehicles." },

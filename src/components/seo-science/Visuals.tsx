@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import type { StageId } from "./stages";
 
@@ -24,6 +24,26 @@ function useTimeline(build: (q: gsap.utils.SelectorFunc) => gsap.core.Timeline) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return ref;
+}
+
+/** Keyword chips lean toward the pointer, each by its own amount, and the hovered one lifts. */
+function usePointerDepth(ref: React.RefObject<SVGSVGElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced() || !window.matchMedia("(pointer: fine)").matches) return;
+    const chips = Array.from(el.querySelectorAll<SVGGElement>(".kw-chip"));
+    const set = chips.map((c) => ({ x: gsap.quickTo(c, "x", { duration: 0.9, ease: "power3.out" }), y: gsap.quickTo(c, "y", { duration: 0.9, ease: "power3.out" }) }));
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+      set.forEach((s, i) => { s.x(nx * (10 + (i % 3) * 7)); s.y(ny * (8 + (i % 2) * 8)); });
+    };
+    const leave = () => set.forEach((s) => { s.x(0); s.y(0); });
+    const over = (c: SVGGElement, on: boolean) => gsap.to(c, { scale: on ? 1.08 : 1, duration: 0.35, ease: "power3.out", overwrite: "auto", transformOrigin: "50% 50%" });
+    const hs = chips.map((c) => { const i = () => over(c, true), o = () => over(c, false); c.addEventListener("pointerenter", i); c.addEventListener("pointerleave", o); return [c, i, o] as const; });
+    el.addEventListener("pointermove", move); el.addEventListener("pointerleave", leave);
+    return () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); hs.forEach(([c, i, o]) => { c.removeEventListener("pointerenter", i); c.removeEventListener("pointerleave", o); }); };
+  }, [ref]);
 }
 
 const Svg = ({ r, label, children }: { r: React.RefObject<SVGSVGElement | null>; label: string; children: React.ReactNode }) => (
@@ -192,6 +212,7 @@ function KeywordViz() {
     tl.to(q(".kw-chip-6"), { opacity: 0.3, duration: 0.6 }, 4.4);
     return tl;
   });
+  usePointerDepth(r);
   return (
     <Svg r={r} label="Search intents connect to relevant keywords, and relevant keywords connect to the website pages that should answer them. An unrelated term stays unconnected.">
       {KEYWORDS.map((k, i) => k.intent >= 0 && (
@@ -246,9 +267,14 @@ function GrowthViz() {
     gsap.set(q(".gr-arc"), { strokeDashoffset: 1 });
     gsap.set(q(".gr-row"), { opacity: 0, x: 24 });
     gsap.set(q(".gr-up"), { opacity: 0, y: 14 });
+    gsap.set(q(".gr-bar"), { scaleY: 0, transformOrigin: "50% 100%" });
+    gsap.set(q(".gr-pt, .gr-lbl"), { opacity: 0 });
     tl.to(q(".gr-branch"), { strokeDashoffset: 0, duration: 1.1, stagger: 0.32, ease: "power2.out" }, 0.2)
       .to(q(".gr-end"), { scale: 1, duration: 0.5, stagger: 0.32, ease: "back.out(2)" }, 0.9)
       .to(q(".gr-arc"), { strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut" }, 1.6)
+      .to(q(".gr-bar"), { scaleY: 1, duration: 0.7, stagger: 0.14, ease: "power3.out" }, 2.0)
+      .to(q(".gr-pt-0, .gr-lbl-0"), { opacity: 1, duration: 0.5 }, 3.2)
+      .to(q(".gr-pt-1, .gr-lbl-1"), { opacity: 1, duration: 0.5 }, 3.9)
       .to(q(".gr-row"), { opacity: 1, x: 0, duration: 0.6, stagger: 0.1, ease: "power3.out" }, 3.0)
       // the highlighted result rises from fourth place to first; the ones above it step down
       .to(q(".gr-row-hot"), { y: ROW_Y(0) - ROW_Y(3), duration: 1.3, ease: "power3.inOut" }, 4.4)
@@ -265,6 +291,14 @@ function GrowthViz() {
       {ENDS.map(([x, y], i) => <circle key={i} className="gr-end" cx={x} cy={y} r="6" fill="#050505" stroke="rgba(255,255,255,0.75)" strokeWidth="1.5" />)}
       <path className="gr-arc" d="M90 400 C 200 390, 330 330, 430 200 S 520 80, 540 70" stroke={RED} strokeWidth="2.4" strokeLinecap="round" pathLength={1} strokeDasharray="1" />
       <circle cx="90" cy="400" r="7" fill={RED} />
+      {/* organic traffic by month: bars rise in sequence, the last one highlighted */}
+      <line x1="330" x2="512" y1="420" y2="420" stroke="rgba(255,255,255,0.25)" />
+      {[14, 20, 27, 36, 47, 60, 74].map((h, i) => (<rect key={i} className="gr-bar" x={332 + i * 26} y={420 - h} width="16" height={h} fill={i === 6 ? RED : "rgba(255,255,255,0.28)"} />))}
+      <text className="gr-lbl gr-lbl-0" x="330" y="440" fill="rgba(255,255,255,0.5)" fontSize="11" letterSpacing="3">ORGANIC TRAFFIC</text>
+      <g className="gr-pt gr-pt-0"><circle cx="430" cy="200" r="11" stroke={RED} opacity="0.5" /><circle cx="430" cy="200" r="4.5" fill={RED} /></g>
+      <text className="gr-lbl gr-lbl-0" x="414" y="222" textAnchor="end" fill="rgba(255,255,255,0.6)" fontSize="11" letterSpacing="2">IMPRESSIONS</text>
+      <g className="gr-pt gr-pt-1"><circle cx="540" cy="70" r="11" stroke={RED} opacity="0.5" /><circle cx="540" cy="70" r="4.5" fill={RED} /></g>
+      <text className="gr-lbl gr-lbl-1" x="452" y="64" fill="rgba(255,255,255,0.6)" fontSize="11" letterSpacing="2">CLICKS</text>
       <g className="gr-up">
         <path d="M600 36 l-9 12 h6 v14 h6 v-14 h6 z" fill={RED} transform="translate(-4 -8)" />
       </g>

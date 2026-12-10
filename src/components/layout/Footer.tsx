@@ -1,5 +1,8 @@
 import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { Mail, Phone } from "lucide-react";
+import { ScrollReveal } from "@/components/animations/ScrollReveal";
+import { SectionLine } from "@/components/animations/SectionLine";
+import { FooterMark } from "@/components/animations/ClosingGraphics";
 import { Logo } from "@/components/ui/Logo";
 import { site } from "@/data/site";
 
@@ -23,6 +26,8 @@ export function Footer() {
   return (
     <footer className="relative isolate overflow-hidden border-t border-white/10 bg-void">
       <AmbientBackdrop seed={1} />
+      <SectionLine />
+      <ScrollReveal>
       <div className="wrap flex flex-col gap-10 py-14 md:flex-row md:items-end md:justify-between">
         <div className="space-y-6">
           <Logo height={44} />
@@ -52,8 +57,9 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-8 gap-y-3">
             {site.nav.map((n) => (
               <li key={n.id}>
-                <a href={`#${n.id}`} className="label text-mute transition-colors hover:text-white">
+                <a href={`#${n.id}`} className="label group relative text-mute transition-colors hover:text-white">
                   {n.label}
+                  <span aria-hidden className="absolute -bottom-1.5 inset-x-0 h-px origin-left scale-x-0 bg-signal transition-transform duration-500 ease-expo group-hover:scale-x-100" />
                 </a>
               </li>
             ))}
@@ -66,6 +72,8 @@ export function Footer() {
           {site.url.replace("https://", "")}
         </a>
       </div>
+      </ScrollReveal>
+      <FooterMark />
     </footer>
   );
 }

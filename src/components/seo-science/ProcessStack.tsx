@@ -17,7 +17,6 @@ function InlineViz({ stage }: { stage: Stage }) {
   const Viz = VISUALS[stage.id];
   return (
     <div ref={ref} className="relative mt-6 aspect-[16/10] overflow-hidden bg-deep ring-1 ring-white/10">
-      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:32px_32px]" />
       <div className="absolute inset-0 p-3">{seen && <Viz />}</div>
     </div>
   );

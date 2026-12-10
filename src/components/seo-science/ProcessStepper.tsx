@@ -78,8 +78,7 @@ export function ProcessStepper() {
             <p className="label flex items-center gap-3 text-mute"><span className="tnum text-signal">{s.n}</span><span className="h-px w-8 bg-signal" />{s.verb}</p>
             <h3 className="display mt-2 text-[clamp(1.9rem,7vw,2.8rem)] leading-[0.95]">{s.name.toUpperCase()}</h3>
             <p className="mt-3 text-[0.95rem] leading-relaxed text-mute">{s.body}</p>
-            <div className="relative mt-4 min-h-0 w-full flex-1 overflow-hidden bg-deep ring-1 ring-white/10 sm:mx-auto sm:max-w-xl">
-              <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:32px_32px]" />
+            <div className="relative mt-4 aspect-[16/10] w-full flex-none overflow-hidden bg-deep ring-1 ring-white/10 sm:mx-auto sm:max-w-xl">
               <div className="absolute inset-0 p-2"><Viz /></div>
             </div>
             <ul className="mt-4 space-y-1.5 [@media(max-height:760px)]:hidden">

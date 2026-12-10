@@ -4,7 +4,7 @@
  */
 export type DemoRow = { site: string; crumb: string; title: string; hot?: boolean; logo?: string; snip?: string };
 export type DemoPlatform = {
-  id: "google" | "bing" | "yahoo";
+  id: "google" | "claude";
   label: string;
   keyword: string;
   host: string;
@@ -15,16 +15,6 @@ export const DEMO: DemoPlatform[] = [
   {
     id: "google",
     label: "Google",
-    keyword: "digital transformation company Kerala",
-    host: "search.demo / web",
-    rows: [
-      { site: "Adviciya", logo: "/images/projects/adviciya/serp/a3-fav0.png", crumb: "www.adviciya.com", title: "Adviciya: Digital Transformation Company in Kochi, Kerala", snip: "Digital transformation company at Infopark Kochi with a Dubai presence: software, QA testing, Odoo, SEO, AEO/GEO and performance marketing.", hot: true },
-      { site: "Sortlist", logo: "/images/projects/adviciya/serp/a3-fav1.png", crumb: "www.sortlist.com › Digital Transformation › India", title: "The 10 Best Digital Transformation Agencies in Kerala", snip: "All Digital Transformation Agencies in Kerala ; OREXIS Digital · Imagination will take us every where ; Innovatio · Google Business Profile Promotion in Kerala ; WX ... Read more" },
-    ],
-  },
-  {
-    id: "bing",
-    label: "Bing",
     keyword: "AEO GEO service kochi",
     host: "search.demo / web",
     rows: [
@@ -33,13 +23,14 @@ export const DEMO: DemoPlatform[] = [
     ],
   },
   {
-    id: "yahoo",
-    label: "Yahoo",
-    keyword: "amazon ads service kochi",
-    host: "search.demo / web",
+    id: "claude",
+    label: "Claude",
+    keyword: "AEO GEO service kochi",
+    host: "claude.ai",
     rows: [
-      { site: "Adviciya", logo: "/images/projects/adviciya/serp/a2-fav0.png", crumb: "www.adviciya.com › Services", title: "Amazon Ads & PPC Management Agency in India", snip: "Amazon Ads and PPC management agency in India: ads management, listing optimisation and seller support to grow your sales, from our team in Kochi.", hot: true },
-      { site: "Artallur Technologies", logo: "/images/projects/adviciya/serp/a2-fav1.png", crumb: "atil.ltd › Agencies › Amazon Ads", title: "Amazon Ads Agency in Kochi", snip: "ATIL runs Amazon Ads for 63 brands across 17 industries — including Kochi. Software handles 2,400+ daily bid adjustments. Engineers and marketers sit in the ... Read more" },
+      { site: "Brahmanet IT Solutions", crumb: "Kakkanad", title: "Brahmanet IT Solutions", snip: "Brahmanet IT Solutions is in Kakkanad. It lists separate AEO and GEO services and works with clients in the US, UK and Middle East." },
+      { site: "Adviciya", logo: "/images/projects/adviciya/serp/a1-fav0.png", crumb: "Infopark", title: "Adviciya", snip: "Adviciya is at Infopark and offers AEO, GEO and AIO.", hot: true },
+      { site: "Brahmaa Infotek", crumb: "Kakkanad", title: "Brahmaa Infotek", snip: "Brahmaa Infotek is in Kakkanad and has operated since 2004. It offers SEO, AEO and GEO. Its AEO work includes direct-answer content, FAQ and LocalBusiness schema, and Google Business Profile optimisation." },
     ],
   },
 ];
