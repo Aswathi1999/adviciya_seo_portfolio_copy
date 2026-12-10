@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/SiteButton";
 import { AmbientBackdrop } from "@/components/animations/AmbientBackdrop";
 import { RevealText } from "@/components/animations/RevealText";
 import SearchVisual from "@/components/hero/seo-showcase/SearchVisual";

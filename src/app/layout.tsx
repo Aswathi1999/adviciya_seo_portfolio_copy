@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Instrument_Sans, Instrument_Serif, Arimo, Newsreader, Google_Sans } from "next/font/google";
+import { Archivo, Instrument_Sans, Instrument_Serif, Arimo, Newsreader } from "next/font/google";
 import { MotionProvider } from "@/components/animations/MotionProvider";
 import { SmoothScroll } from "@/components/animations/SmoothScroll";
 import { site } from "@/data/site";
@@ -20,7 +20,6 @@ const instrumentSerif = Instrument_Serif({
   display: "swap",
 });
 const arimo = Arimo({ subsets: ["latin"], variable: "--font-arimo", display: "swap" });
-const googleSans = Google_Sans({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--font-google-sans", display: "swap" });
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", display: "swap" });
 
 export const metadata: Metadata = {
@@ -60,8 +59,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${instrumentSans.variable} ${instrumentSerif.variable} ${arimo.variable} ${newsreader.variable} ${googleSans.variable}`}
+      className={`${archivo.variable} ${instrumentSans.variable} ${instrumentSerif.variable} ${arimo.variable} ${newsreader.variable}`}
     >
+      <head>
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" />
+      </head>
       <body>
         <script dangerouslySetInnerHTML={{ __html: MOTION_SHIM }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
